@@ -1,7 +1,7 @@
 Chaos Engineering
 =================
 
-bzt-rs natively supports chaos engineering workflows by combining lifecycle
+pummel natively supports chaos engineering workflows by combining lifecycle
 hooks, real-time SLA breach actions, and a dynamic HTTP control API. Together,
 these features let you inject faults into a running system, monitor the impact
 against service-level objectives, and automatically trigger rollback or
@@ -15,7 +15,7 @@ interact during a test run:
 .. code-block:: text
 
    ┌──────────────────────────────────────────────────────────────────┐
-   │  CLI (bzt-rs config.yml)                                        │
+   │  CLI (pummel config.yml)                                        │
    │                                                                  │
    │   1. Parse config & resolve env vars                             │
    │   2. Execute PREPARE hooks (provision proxies, start sidecars)   │
@@ -105,11 +105,11 @@ Supported metrics:
        action: "exec:sh scripts/disable-chaos.sh"
 
 When an ``exec:`` action is triggered, the command inherits the environment of
-the bzt-rs process and has access to all exported environment variables.
+the pummel process and has access to all exported environment variables.
 
 Dynamic Control API
 -------------------
-bzt-rs can expose an HTTP control API during the test run. Enable it in your
+pummel can expose an HTTP control API during the test run. Enable it in your
 configuration:
 
 .. code-block:: yaml
@@ -179,7 +179,7 @@ Complete Chaos Engineering Example
 -----------------------------------
 The following configuration demonstrates all three features working together
 in a realistic scenario: Toxiproxy injects 500 ms of database latency while
-bzt-rs drives traffic against the application, monitors response times, and
+pummel drives traffic against the application, monitors response times, and
 automatically rolls back the fault if the p95 exceeds the safety threshold.
 
 .. code-block:: yaml
@@ -265,12 +265,12 @@ into your CI/CD pipeline. Below are examples for GitHub Actions and Jenkins.
        steps:
        - uses: actions/checkout@v4
 
-       - name: Install bzt-rs
-         run: cargo install bzt-rs
+       - name: Install pummel
+         run: cargo install pummel
 
        - name: Run chaos test
          run: |
-           bzt-rs chaos-config.yml &
+           pummel chaos-config.yml &
            BZT_PID=$!
            sleep 10
 
@@ -303,7 +303,7 @@ into your CI/CD pipeline. Below are examples for GitHub Actions and Jenkins.
            stage('Chaos Test') {
                steps {
                    sh 'toxiproxy-server &'
-                   sh 'bzt-rs chaos-config.yml &'
+                   sh 'pummel chaos-config.yml &'
                    sh '''
                        sleep 15
                        STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
