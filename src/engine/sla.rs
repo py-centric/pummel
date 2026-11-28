@@ -8,6 +8,7 @@ use crate::engine::PummelError;
 use crate::engine::reporting::RealTimeMetrics;
 use crate::models::config::{SlaAction, SlaCriterion, SlaMetric};
 
+/// Outcome of evaluating a single SLA threshold against measured run metrics.
 #[derive(Debug)]
 pub struct SlaResult {
     pub metric: SlaMetric,
@@ -19,9 +20,11 @@ pub struct SlaResult {
     pub subject: Option<String>,
 }
 
+/// Evaluates configured SLA thresholds against aggregated and real-time metrics.
 pub struct SlaEngine;
 
 impl SlaEngine {
+    /// Evaluates post-run SLA criteria against completed `GooseMetrics`.
     pub fn evaluate(
         criteria: &[SlaCriterion],
         stats: &goose::metrics::GooseMetrics,
@@ -50,6 +53,7 @@ impl SlaEngine {
         results
     }
 
+    /// Returns `PummelError::SlaViolation` if any failed SLA result specifies `SlaAction::Stop`.
     #[allow(clippy::missing_errors_doc)]
     pub fn check_breaches(results: &[SlaResult]) -> Result<(), PummelError> {
         for result in results {
@@ -144,6 +148,7 @@ fn percentile_from_metrics(
 }
 
 impl SlaEngine {
+    /// Evaluates SLA criteria continuously against in-flight `RealTimeMetrics`.
     #[must_use]
     pub fn evaluate_realtime(criteria: &[SlaCriterion], stats: &RealTimeMetrics) -> Vec<SlaResult> {
         let mut results = Vec::new();
