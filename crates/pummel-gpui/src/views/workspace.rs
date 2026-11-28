@@ -4,6 +4,7 @@ use gpui::{
     StatefulInteractiveElement, Styled, div, rgb,
 };
 
+/// Render the primary scenario editor, template selector, and export controls view.
 pub fn render_workspace_view(
     view: &PummelRootView,
     cx: &mut Context<PummelRootView>,

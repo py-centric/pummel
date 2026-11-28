@@ -1,6 +1,7 @@
 use crate::PummelRootView;
 use gpui::{AnyElement, Context, IntoElement, ParentElement, SharedString, Styled, div, rgb};
 
+/// Render real-time latency percentiles, anomaly alerts, and post-run recommendations.
 pub fn render_telemetry_view(
     view: &PummelRootView,
     _cx: &mut Context<PummelRootView>,

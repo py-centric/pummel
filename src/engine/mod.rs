@@ -1,33 +1,51 @@
+/// Statistical anomaly detection over telemetry streams.
 pub mod anomaly;
+/// Apache Cassandra benchmark result reporter.
 pub mod cassandra_reporter;
+/// CI/CD pipeline provider status polling.
 pub mod ci_pipelines;
+/// Compliance matrix evaluation and diff computation.
 pub mod compliance;
 pub(crate) mod control_flow;
+/// Sandboxed load generator runner integrated with PyCentric Cordon.
 pub mod cordon_runner;
+/// CSV, JSON, and fixture test data source loaders.
 pub mod data_sources;
+/// Distributed cluster coordinator and worker heartbeat scheduling.
 pub mod distributed;
 pub(crate) mod env;
 pub(crate) mod extraction;
+/// Embedded Goose HTTP/WebSocket execution engine.
 pub mod goose;
 #[cfg(feature = "grpc")]
 pub(crate) mod grpc_dynamic;
 pub(crate) mod interpolation;
 pub(crate) mod macros;
+/// Mock HTTP/gRPC stubbing server.
 #[cfg(feature = "grpc")]
 pub mod mock;
 pub(crate) mod pacing;
+/// Multi-project workspace discovery and templates.
 pub mod projects;
 #[cfg(feature = "grpc")]
 pub(crate) mod proto;
+/// Real-time telemetry metrics aggregation and HTML/JSON reports.
 pub mod reporting;
+/// Cron/interval scheduled test execution engine.
 pub mod scheduler;
+/// Service-level agreement (SLA) threshold evaluation.
 pub mod sla;
+/// Server-Sent Events and GraphQL load driver helpers.
 pub mod sse_graphql;
+/// Persistent SQLite/file snapshot store for Pummel runs and configs.
 pub mod storage;
 pub(crate) mod utils;
+/// Scenario schema, expression, and safety validation passes.
 pub mod validation;
+/// Outbound webhook notification dispatcher.
 pub mod webhooks;
 
+/// Unified error type returned by Pummel parsers, validators, and runners.
 #[derive(Debug, thiserror::Error)]
 pub enum PummelError {
     #[error("[IO] {context}: {source}")]
@@ -107,6 +125,7 @@ impl From<toml::de::Error> for PummelError {
     }
 }
 
+/// Initializes global tracing log output, optionally suppressing console output.
 pub fn init_logging(disable_console: bool) {
     if disable_console {
         let _ = tracing_subscriber::fmt()

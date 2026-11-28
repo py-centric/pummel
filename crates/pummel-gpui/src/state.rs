@@ -23,6 +23,7 @@ use pummel::models::config::Configuration;
 use std::path::Path;
 use uuid::Uuid;
 
+/// Active top-level dashboard tab route in the Pummel GPUI window.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ActiveTab {
     ClusterOverview,
@@ -32,12 +33,14 @@ pub enum ActiveTab {
     Compliance,
 }
 
+/// Color theme mode for the Pummel GPUI desktop interface.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ThemeMode {
     Dark,
     Light,
 }
 
+/// Timestamped diagnostic log entry shown in the desktop console drawer.
 #[derive(Debug, Clone)]
 pub struct UiLogEntry {
     pub timestamp: String,
@@ -46,6 +49,7 @@ pub struct UiLogEntry {
     pub message: String,
 }
 
+/// Complete client application state for the Pummel GPUI workspace.
 pub struct PummelAppState {
     pub control_plane: ControlPlaneState,
     pub control_plane_port: u16,

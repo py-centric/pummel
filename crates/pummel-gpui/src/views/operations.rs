@@ -6,6 +6,7 @@ use gpui::{
 use pummel::engine::scheduler::ScheduleRecurrence;
 use pummel::engine::webhooks::WebhookProvider;
 
+/// Render scheduled runs and webhook integration controls view tab.
 pub fn render_operations_view(
     view: &PummelRootView,
     cx: &mut Context<PummelRootView>,

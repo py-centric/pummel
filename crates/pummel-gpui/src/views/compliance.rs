@@ -4,6 +4,7 @@ use gpui::{
     StatefulInteractiveElement, Styled, div, rgb,
 };
 
+/// Render the constitutional compliance checklist and filter view tab.
 pub fn render_compliance_view(
     view: &PummelRootView,
     cx: &mut Context<PummelRootView>,

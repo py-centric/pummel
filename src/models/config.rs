@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
+/// Supported request transport and messaging protocols.
 #[derive(Debug, Serialize, Deserialize, Clone, PartialEq)]
 #[serde(rename_all = "lowercase")]
 pub enum Protocol {
@@ -13,6 +14,7 @@ pub enum Protocol {
     Graphql,
 }
 
+/// Supported HTTP request methods.
 #[derive(Debug, Serialize, Deserialize, Clone, PartialEq)]
 #[serde(rename_all = "UPPERCASE")]
 pub enum HttpMethod {
@@ -24,6 +26,7 @@ pub enum HttpMethod {
     Head,
 }
 
+/// Streaming mode for gRPC request definitions.
 #[derive(Debug, Serialize, Deserialize, Clone, PartialEq)]
 #[serde(rename_all = "kebab-case")]
 pub enum GrpcMode {
@@ -35,6 +38,7 @@ pub enum GrpcMode {
     BidiStreaming,
 }
 
+/// Top-level normalized load test configuration loaded from YAML, TOML, or JSON.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct Configuration {
@@ -50,6 +54,7 @@ pub struct Configuration {
     pub cordon: Option<CordonSandboxConfig>,
 }
 
+/// Execution schedule and concurrency profile bound to a scenario.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct ExecutionPlan {
@@ -65,6 +70,7 @@ pub struct ExecutionPlan {
     pub pacing: Option<PacingConfig>,
 }
 
+/// Named request sequence and traffic profile executed by virtual users.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct ScenarioDefinition {
@@ -84,6 +90,7 @@ fn default_weight() -> usize {
     1
 }
 
+/// Parameterization data source entry specified as a file path or structured config.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(untagged)]
 pub enum DataSourceDefinition {
@@ -92,6 +99,7 @@ pub enum DataSourceDefinition {
 }
 
 impl DataSourceDefinition {
+    /// Returns the filesystem path configured for this data source.
     #[must_use]
     pub fn path(&self) -> &str {
         match self {
@@ -101,6 +109,7 @@ impl DataSourceDefinition {
     }
 }
 
+/// Structured CSV or file data source options.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct StructuredDataSource {
@@ -115,6 +124,7 @@ pub struct StructuredDataSource {
     pub ordered: bool,
 }
 
+/// Request entry within a scenario, either a URL string or detailed specification.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(untagged)]
 pub enum HTTPRequestDefinition {
@@ -122,6 +132,7 @@ pub enum HTTPRequestDefinition {
     Detailed(Box<DetailedRequest>),
 }
 
+/// Full protocol request, extractor, and assertion specification.
 #[derive(Debug, Serialize, Deserialize, Clone, Default)]
 #[serde(deny_unknown_fields)]
 pub struct DetailedRequest {
@@ -169,6 +180,7 @@ pub struct DetailedRequest {
     pub loop_while: Option<String>,
 }
 
+/// Virtual user request pacing rate configuration.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct PacingConfig {
@@ -183,6 +195,7 @@ fn default_pacing_per() -> String {
     "1s".to_string()
 }
 
+/// Metrics supported by pass/fail SLA evaluation rules.
 #[derive(Debug, Serialize, Deserialize, Clone, Copy, PartialEq)]
 pub enum SlaMetric {
     #[serde(rename = "fail-rate")]
@@ -199,6 +212,7 @@ pub enum SlaMetric {
     Throughput,
 }
 
+/// Action taken when an SLA criterion threshold is breached.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub enum SlaAction {
     #[default]
@@ -243,6 +257,7 @@ impl serde::Serialize for SlaAction {
     }
 }
 
+/// Single service-level objective criterion evaluated against run metrics.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct SlaCriterion {
@@ -256,6 +271,7 @@ pub struct SlaCriterion {
     pub action: SlaAction,
 }
 
+/// Response assertion evaluated against status, headers, or payload bodies.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct AssertionDefinition {
@@ -272,6 +288,7 @@ fn default_subject() -> String {
     "body".to_string()
 }
 
+/// Reporting sink configuration for metrics and run summaries.
 #[derive(Debug, Serialize, Deserialize, Clone, Default)]
 #[serde(deny_unknown_fields)]
 pub struct ReportingDefinition {
@@ -294,6 +311,7 @@ pub struct ReportingDefinition {
     pub ttl_secs: Option<u64>,
 }
 
+/// Lifecycle hook service block executed before and after scenario runs.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct ServiceDefinition {
@@ -306,6 +324,7 @@ pub struct ServiceDefinition {
     pub shutdown: Vec<String>,
 }
 
+/// Local control-plane HTTP API server configuration.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct ApiConfig {
@@ -315,6 +334,7 @@ pub struct ApiConfig {
     pub port: u16,
 }
 
+/// Cordon sandbox confinement settings applied when launching scenarios.
 #[derive(Debug, Serialize, Deserialize, Clone, Default)]
 #[serde(deny_unknown_fields)]
 pub struct CordonSandboxConfig {
