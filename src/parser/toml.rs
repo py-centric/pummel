@@ -4,9 +4,11 @@ use std::fs;
 use std::path::Path;
 use toml;
 
+/// TOML-format scenario configuration parser.
 pub struct TomlParser;
 
 impl TomlParser {
+    /// Parses a TOML scenario file at `path` into a [`Configuration`].
     #[allow(clippy::missing_errors_doc)]
     pub fn parse<P: AsRef<Path>>(path: P) -> Result<Configuration, PummelError> {
         let path = path.as_ref();

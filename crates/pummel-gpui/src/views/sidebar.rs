@@ -6,6 +6,7 @@ use gpui::{
 };
 use pummel::engine::projects::SessionRunStatus;
 
+/// Render the left workspace sidebar listing sessions, scenarios, and controls.
 pub fn render_workspace_sidebar(
     view: &PummelRootView,
     cx: &mut Context<PummelRootView>,

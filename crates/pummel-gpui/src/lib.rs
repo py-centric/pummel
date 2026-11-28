@@ -1,4 +1,8 @@
+//! Native Rust GPUI desktop dashboard for Pummel load-test clusters and projects.
+
+/// Application state, active tabs, and theme mode definitions.
 pub mod state;
+/// Modular GPUI tab views for clusters, projects, scenarios, and telemetry.
 pub mod views;
 
 use gpui::{
@@ -9,11 +13,14 @@ use gpui::{
 use pummel::engine::storage::PummelStore;
 use state::{ActiveTab, PummelAppState, ThemeMode};
 
+/// Root GPUI window view hosting Pummel navigation tabs and control-plane dashboards.
 pub struct PummelRootView {
+    /// Mutable desktop application state.
     pub state: PummelAppState,
 }
 
 impl PummelRootView {
+    /// Creates a new [`PummelRootView`] backed by `store` and connected to `control_plane_port`.
     #[must_use]
     pub fn new(store: PummelStore, control_plane_port: u16) -> Self {
         Self {

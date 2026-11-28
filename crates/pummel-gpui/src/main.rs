@@ -1,3 +1,5 @@
+//! Native GPUI desktop application entrypoint for `pummel-gpui`.
+
 use std::path::PathBuf;
 
 fn main() {

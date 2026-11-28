@@ -1,7 +1,12 @@
+/// Export Pummel scenarios as Rust Goose load test sources.
 pub mod goose;
+/// Export Pummel scenarios as k6 JavaScript load test scripts.
 pub mod k6;
+/// Export Pummel scenarios as Python Locust load scripts.
 pub mod locust;
+/// Export Pummel scenarios as Postman v2.1 collections.
 pub mod postman;
+/// Export Pummel scenarios as BZT/Taurus YAML configurations.
 pub mod taurus;
 
 pub use goose::export_goose;

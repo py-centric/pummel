@@ -4,9 +4,11 @@ use serde_yaml;
 use std::fs;
 use std::path::Path;
 
+/// YAML-format scenario configuration parser.
 pub struct YamlParser;
 
 impl YamlParser {
+    /// Parses a YAML scenario file at `path` into a [`Configuration`].
     #[allow(clippy::missing_errors_doc)]
     pub fn parse<P: AsRef<Path>>(path: P) -> Result<Configuration, PummelError> {
         let path = path.as_ref();

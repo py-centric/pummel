@@ -1,5 +1,8 @@
+/// HTTP Archive (HAR) recording importer.
 pub mod har;
+/// OpenAPI / Swagger 3.x specification importer.
 pub mod openapi;
+/// Postman Collection v2.x importer.
 pub mod postman;
 
 pub use har::{HarImportOptions, import_har, import_har_with_options};

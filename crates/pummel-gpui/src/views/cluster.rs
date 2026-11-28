@@ -4,6 +4,7 @@ use gpui::{
     StatefulInteractiveElement, Styled, div, rgb,
 };
 
+/// Render the distributed worker cluster overview and auto-scale policy tab.
 pub fn render_cluster_view(view: &PummelRootView, cx: &mut Context<PummelRootView>) -> AnyElement {
     let workers = view.state.workers();
     let auto_scale = view.state.auto_scale_decision();

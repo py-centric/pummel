@@ -63,9 +63,11 @@ fn xml_escape(s: &str) -> String {
         .replace('\'', "&apos;")
 }
 
+/// Writes execution metrics in JUnit XML format.
 pub struct JUnitReporter;
 
 impl JUnitReporter {
+    /// Generates a JUnit XML report file from aggregated `GooseMetrics`.
     #[allow(clippy::missing_errors_doc)]
     pub fn generate_report(
         reporting: &ReportingDefinition,
@@ -140,9 +142,11 @@ impl Reporter for JUnitReporter {
     }
 }
 
+/// Optional InfluxDB time-series reporter.
 #[cfg(feature = "influxdb-reporter")]
 pub struct InfluxDbReporter;
 
+/// Rolling per-endpoint latency and error statistics collected during an active run.
 #[derive(Debug, Default, Clone, serde::Serialize)]
 pub struct RealTimeEndpointStats {
     pub count: usize,
@@ -164,6 +168,7 @@ impl RealTimeEndpointStats {
     }
 }
 
+/// Shared real-time telemetry state across endpoints for a live load test run.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct RealTimeMetrics {
     pub endpoints: HashMap<String, RealTimeEndpointStats>,
