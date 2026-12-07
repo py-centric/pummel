@@ -1,4 +1,4 @@
-# Minimal smoke test — run against mock server
+# Minimal smoke test - run against mock server
 execution:
   - concurrency: 2
     ramp-up: 1s

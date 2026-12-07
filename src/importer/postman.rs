@@ -17,6 +17,7 @@ pub struct PostmanCollection {
     pub variable: Option<Vec<PostmanVariable>>,
 }
 
+/// Postman Collection metadata header block.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct PostmanInfo {
     #[serde(rename = "_postman_id")]
@@ -26,6 +27,7 @@ pub struct PostmanInfo {
     pub description: Option<String>,
 }
 
+/// Collection node representing either a folder or an HTTP request entry.
 #[derive(Debug, Serialize, Deserialize, Clone, Default)]
 pub struct PostmanItem {
     pub name: Option<String>,
@@ -37,6 +39,7 @@ pub struct PostmanItem {
     pub event: Option<Vec<PostmanEvent>>,
 }
 
+/// Imported Postman HTTP request payload.
 #[derive(Debug, Serialize, Deserialize, Clone, Default)]
 pub struct PostmanRequest {
     pub method: Option<String>,
@@ -46,6 +49,7 @@ pub struct PostmanRequest {
     pub description: Option<String>,
 }
 
+/// Postman URL value stored as either a raw string or structured object.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(untagged)]
 pub enum PostmanUrl {
@@ -54,6 +58,7 @@ pub enum PostmanUrl {
 }
 
 impl PostmanUrl {
+    /// Renders this Postman URL representation as a normalized request URL string.
     #[must_use]
     pub fn to_url_string(&self) -> String {
         match self {
@@ -120,6 +125,7 @@ impl PostmanUrl {
     }
 }
 
+/// Structured Postman URL components before assembly.
 #[derive(Debug, Serialize, Deserialize, Clone, Default)]
 pub struct PostmanUrlObject {
     pub raw: Option<String>,
@@ -130,6 +136,7 @@ pub struct PostmanUrlObject {
     pub variable: Option<Vec<PostmanVariable>>,
 }
 
+/// Postman host value represented as segments or a single host string.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(untagged)]
 pub enum PostmanHost {
@@ -137,6 +144,7 @@ pub enum PostmanHost {
     Single(String),
 }
 
+/// Postman path value represented as segments or a raw path string.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(untagged)]
 pub enum PostmanPath {
@@ -144,6 +152,7 @@ pub enum PostmanPath {
     Single(String),
 }
 
+/// Postman URL query parameter entry.
 #[derive(Debug, Serialize, Deserialize, Clone, Default)]
 pub struct PostmanQueryParam {
     pub key: String,
@@ -152,6 +161,7 @@ pub struct PostmanQueryParam {
     pub disabled: Option<bool>,
 }
 
+/// Postman header collection or raw header string.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(untagged)]
 pub enum PostmanHeaderList {
@@ -159,6 +169,7 @@ pub enum PostmanHeaderList {
     Single(String),
 }
 
+/// Single HTTP header entry in a Postman collection.
 #[derive(Debug, Serialize, Deserialize, Clone, Default)]
 pub struct PostmanHeader {
     pub key: String,
@@ -168,6 +179,7 @@ pub struct PostmanHeader {
     pub description: Option<String>,
 }
 
+/// Postman request body configuration across raw, urlencoded, and formdata modes.
 #[derive(Debug, Serialize, Deserialize, Clone, Default)]
 pub struct PostmanBody {
     pub mode: Option<String>,
@@ -176,6 +188,7 @@ pub struct PostmanBody {
     pub formdata: Option<Vec<PostmanKeyValue>>,
 }
 
+/// Key/value pair used for Postman form-encoded request bodies.
 #[derive(Debug, Serialize, Deserialize, Clone, Default)]
 pub struct PostmanKeyValue {
     pub key: String,
@@ -184,6 +197,7 @@ pub struct PostmanKeyValue {
     pub disabled: Option<bool>,
 }
 
+/// Postman path or collection variable entry.
 #[derive(Debug, Serialize, Deserialize, Clone, Default)]
 pub struct PostmanVariable {
     pub key: String,
@@ -192,12 +206,14 @@ pub struct PostmanVariable {
     pub var_type: Option<String>,
 }
 
+/// Postman pre-request or test event hook.
 #[derive(Debug, Serialize, Deserialize, Clone, Default)]
 pub struct PostmanEvent {
     pub listen: String,
     pub script: Option<PostmanScript>,
 }
 
+/// Script payload attached to a Postman event hook.
 #[derive(Debug, Serialize, Deserialize, Clone, Default)]
 pub struct PostmanScript {
     pub id: Option<String>,
@@ -206,6 +222,7 @@ pub struct PostmanScript {
     pub exec: Option<PostmanScriptExec>,
 }
 
+/// Postman script body encoded either as source lines or a single string.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(untagged)]
 pub enum PostmanScriptExec {
@@ -214,6 +231,7 @@ pub enum PostmanScriptExec {
 }
 
 impl PostmanScriptExec {
+    /// Joins script lines into a single newline-delimited script string.
     #[must_use]
     pub fn to_script_string(&self) -> String {
         match self {
@@ -485,6 +503,7 @@ pub fn import_postman(content: &str) -> Result<Configuration, PummelError> {
         reporting: Vec::new(),
         services: Vec::new(),
         api: None,
+        cordon: None,
     })
 }
 

@@ -28,7 +28,7 @@ pub fn render_compliance_view(
                 .rounded_md()
                 .bg(rgb(0x1e293b))
                 .child(SharedString::from(format!(
-                    "[{}] {} ({}) — {}",
+                    "[{}] {} ({}) - {}",
                     item.id, item.title, item.category, item.evidence
                 )))
                 .child(

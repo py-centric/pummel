@@ -19,8 +19,8 @@ pummel [OPTIONS] <CONFIG>
 | `-d`, `--dry-run` | bool | false | Validate configuration and dependencies without executing the test |
 | `-m`, `--mock` | bool | false | Start an internal HTTP mock server based on the configuration |
 | `--mock-run` | bool | false | Start the mock server and run the configuration against it |
-| `-h`, `--help` | — | — | Print help information |
-| `-V`, `--version` | — | — | Print version information |
+| `-h`, `--help` | - | - | Print help information |
+| `-V`, `--version` | - | - | Print version information |
 
 ### Removed Flags (from previous version)
 

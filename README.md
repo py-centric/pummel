@@ -68,9 +68,14 @@ RUSTFLAGS="-C target-cpu=native" cargo build --release
 ```
 Usage: pummel [OPTIONS] [CONFIG]
        pummel import [OPTIONS] <FILE>
+       pummel control-plane [--port <PORT>] [--db <PATH>] [--project <DIR>]...
 
 Commands:
   import                      Import external format (Postman, HAR, OpenAPI) into Pummel YAML
+  control-plane               Start the localhost-only (127.0.0.1) Axum Control Plane API server
+
+Native Desktop UI (GPUI - Multi-Project Sessions):
+  cargo run -p pummel-gpui --bin pummel-ui -- --project /path/to/svc-a --project /path/to/svc-b
 
 Arguments:
   [CONFIG]                    Path to configuration file (.yaml, .yml, .json, .toml)

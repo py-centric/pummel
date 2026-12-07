@@ -1,4 +1,4 @@
-# Multiple execution blocks — different scenarios, different concurrency
+# Multiple execution blocks - different scenarios, different concurrency
 execution:
   - concurrency: 5
     ramp-up: 3s

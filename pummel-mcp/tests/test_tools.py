@@ -62,13 +62,16 @@ async def test_run_load_test_success(tmp_path):
         total_requests=50,
         throughput_rps=5.0,
     )
-    with patch(
-        "pummel_mcp.tools.run_test.execute_pummel",
-        new_callable=AsyncMock,
-        return_value=(0, "Aggregated | 50 | 0 | 5.0 | 0.0", ""),
-    ), patch(
-        "pummel_mcp.tools.run_test.parse_metrics_output",
-        return_value=mock_metrics,
+    with (
+        patch(
+            "pummel_mcp.tools.run_test.execute_pummel",
+            new_callable=AsyncMock,
+            return_value=(0, "Aggregated | 50 | 0 | 5.0 | 0.0", ""),
+        ),
+        patch(
+            "pummel_mcp.tools.run_test.parse_metrics_output",
+            return_value=mock_metrics,
+        ),
     ):
         res = await run_load_test(str(sc_file), overrides=["execution.0.concurrency=5"])
         assert res.success is True

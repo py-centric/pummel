@@ -436,6 +436,7 @@ mod tests {
             reporting: vec![],
             services: vec![],
             api: None,
+            cordon: None,
         };
 
         let py = export_locust(&config);
@@ -501,6 +502,7 @@ mod tests {
             reporting: vec![],
             services: vec![],
             api: None,
+            cordon: None,
         };
 
         let py = export_locust(&config);

@@ -354,6 +354,7 @@ mod tests {
             reporting: Vec::new(),
             services: Vec::new(),
             api: None,
+            cordon: None,
         };
 
         let script = export_goose(&config);
@@ -417,6 +418,7 @@ mod tests {
             reporting: vec![],
             services: vec![],
             api: None,
+            cordon: None,
         };
 
         let script = export_goose(&config);

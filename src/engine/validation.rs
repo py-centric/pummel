@@ -4,6 +4,7 @@ use crate::translator::StateTranslator;
 use regex::Regex;
 use std::collections::HashMap;
 
+/// File presence status reported during configuration validation.
 #[derive(Debug, Default, Clone, Copy)]
 pub enum FileStatus {
     #[default]
@@ -11,6 +12,7 @@ pub enum FileStatus {
     Missing,
 }
 
+/// Aggregated validation result covering syntax, data sources, and Goose translation.
 #[derive(Debug, Default)]
 pub struct ValidationSummary {
     pub file_existence: HashMap<String, FileStatus>,
@@ -20,6 +22,7 @@ pub struct ValidationSummary {
 }
 
 impl ValidationSummary {
+    /// Returns `true` when syntax, normalization, translation, and all referenced files succeeded.
     #[must_use]
     pub fn is_valid(&self) -> bool {
         self.syntax_valid
@@ -31,6 +34,7 @@ impl ValidationSummary {
                 .all(|s| matches!(s, FileStatus::Found))
     }
 
+    /// Prints a human-readable validation report to stdout.
     pub fn report(&self) {
         println!("[OK] Parsing configuration");
         if self.normalization_successful {
@@ -60,6 +64,7 @@ impl ValidationSummary {
     }
 }
 
+/// Validates a parsed [`Configuration`] including referenced data sources and Goose translation.
 #[allow(clippy::missing_errors_doc)]
 pub async fn validate_config(config: &Configuration) -> ValidationSummary {
     let mut summary = ValidationSummary {
@@ -135,6 +140,7 @@ pub fn validate_env_refs(config: &Configuration) -> Vec<String> {
     warnings
 }
 
+/// Checks filesystem existence for each configured [`DataSourceDefinition`].
 #[must_use]
 pub fn validate_files(files: &[&DataSourceDefinition]) -> HashMap<String, FileStatus> {
     let mut existence = HashMap::new();
@@ -181,6 +187,7 @@ mod tests {
             reporting: vec![],
             services: vec![],
             api: None,
+            cordon: None,
         };
         let warnings = validate_env_refs(&config);
         assert_eq!(warnings.len(), 1);
@@ -210,6 +217,7 @@ mod tests {
             reporting: vec![],
             services: vec![],
             api: None,
+            cordon: None,
         };
         let warnings = validate_env_refs(&config);
         assert!(
@@ -257,6 +265,7 @@ mod tests {
             reporting: vec![],
             services: vec![],
             api: None,
+            cordon: None,
         };
         let warnings = validate_env_refs(&config);
         assert_eq!(warnings.len(), 1);
@@ -286,6 +295,7 @@ mod tests {
             reporting: vec![],
             services: vec![],
             api: None,
+            cordon: None,
         };
         let warnings = validate_env_refs(&config);
         // API_KEY and DB_PASSWORD should be flagged; HOST should not
@@ -410,6 +420,7 @@ mod tests {
             reporting: vec![],
             services: vec![],
             api: None,
+            cordon: None,
         };
         let warnings = validate_env_refs(&config);
         assert_eq!(warnings.len(), 1);
@@ -444,6 +455,7 @@ mod tests {
             reporting: vec![],
             services: vec![],
             api: None,
+            cordon: None,
         };
 
         let summary = validate_config(&config).await;

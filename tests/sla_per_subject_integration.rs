@@ -64,6 +64,7 @@ async fn test_sla_per_subject_integration() -> Result<(), PummelError> {
         }],
         services: vec![],
         api: None,
+        cordon: None,
     };
 
     // Start mock server

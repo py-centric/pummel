@@ -1,4 +1,4 @@
-# Comprehensive example — all features combined
+# Comprehensive example - all features combined
 execution:
   - concurrency: 10
     ramp-up: 5s

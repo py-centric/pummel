@@ -52,7 +52,7 @@ scenarios:
                 panic!("mock server exited prematurely with status: {status}");
             }
             Ok(None) => {
-                // Still running — what we want. Wait a bit then recheck.
+                // Still running - what we want. Wait a bit then recheck.
                 if std::time::Instant::now() >= deadline {
                     break;
                 }

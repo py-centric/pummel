@@ -8,7 +8,7 @@ execution:
 scenarios:
   flow-test:
     requests:
-      # Always execute — get session
+      # Always execute - get session
       - url: /api/session
         method: POST
         label: init_session
@@ -19,7 +19,7 @@ scenarios:
         extract-jsonpath:
           sessionId: $.session_id
 
-      # Conditional — only if we have a session
+      # Conditional - only if we have a session
       - url: /api/dashboard
         method: GET
         label: conditional_dashboard
@@ -32,7 +32,7 @@ scenarios:
         extract-jsonpath:
           dashboardStatus: $.status
 
-      # Polling loop — wait until ready
+      # Polling loop - wait until ready
       - url: /api/process/status
         method: GET
         label: poll_process

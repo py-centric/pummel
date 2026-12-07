@@ -32,7 +32,7 @@ pub fn render_telemetry_view(
                 .rounded_md()
                 .bg(rgb(0x1e293b))
                 .child(SharedString::from(format!(
-                    "Post-Run Analysis — Grade: {} | Requests: {} | Failures: {} ({:.2}%) | Avg: {:.1}ms | p95: {:.1}ms | p99: {:.1}ms | Peak RPS: {:.1} | Anomalies: {}",
+                    "Post-Run Analysis - Grade: {} | Requests: {} | Failures: {} ({:.2}%) | Avg: {:.1}ms | p95: {:.1}ms | p99: {:.1}ms | Peak RPS: {:.1} | Anomalies: {}",
                     analysis.grade,
                     analysis.total_requests,
                     analysis.total_failures,

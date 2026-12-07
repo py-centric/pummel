@@ -47,6 +47,7 @@ async fn test_websocket_integration() -> Result<(), PummelError> {
         reporting: vec![],
         services: vec![],
         api: None,
+        cordon: None,
     };
 
     // Start mock server

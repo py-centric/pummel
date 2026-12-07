@@ -88,6 +88,7 @@ async fn test_state_integration() {
         reporting: vec![],
         services: vec![],
         api: None,
+        cordon: None,
     };
 
     let result = goose::run_attack(config).await;

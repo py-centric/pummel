@@ -1,0 +1,8 @@
+{
+  "name": "Pummel Control Plane",
+  "description": "Distributed Rust load-testing control plane with gRPC worker coordination, live Ratatui TUI dashboard, declarative config studio, and SLA compliance auditing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

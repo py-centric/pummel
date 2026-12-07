@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Pummel Load Studio
+Comment=High-performance multi-protocol load testing workbench
+Exec=pummel
+Icon=pummel
+Categories=Development;Utility;
+Terminal=false

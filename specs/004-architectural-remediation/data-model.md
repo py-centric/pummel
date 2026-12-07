@@ -46,7 +46,7 @@ The unified error type for all pummel operations. Replaces `Result<(), String>` 
 
 | Field | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `rate` | `usize` | Yes | — | Target request rate |
+| `rate` | `usize` | Yes | - | Target request rate |
 | `per` | `String` | No | `"1s"` | Time period for the rate (e.g., "1s", "1m") |
 | `randomize` | `bool` | No | `false` | Whether to randomize inter-request timing |
 
@@ -65,7 +65,7 @@ The unified error type for all pummel operations. Replaces `Result<(), String>` 
 
 | Field | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `path` | `String` | Yes | — | File path to the data source |
+| `path` | `String` | Yes | - | File path to the data source |
 | `delimiter` | `char` | No | `','` | CSV delimiter character |
 | `quoted` | `bool` | No | `true` | Whether fields are quoted |
 | `loop_data` | `bool` | No | `true` | Whether to loop back to start when reaching end |
@@ -86,8 +86,8 @@ The unified error type for all pummel operations. Replaces `Result<(), String>` 
 
 | Field | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `metric` | `SlaMetric` | Yes | — | Which metric to evaluate |
-| `threshold` | `f32` | Yes | — | Threshold value for the metric |
+| `metric` | `SlaMetric` | Yes | - | Which metric to evaluate |
+| `threshold` | `f32` | Yes | - | Threshold value for the metric |
 | `subject` | `Option<String>` | No | `None` | Specific request/scenario to apply to (None = aggregate) |
 | `duration` | `Option<String>` | No | `None` | Window over which to evaluate |
 | `action` | `SlaAction` | No | `stop` | Action to take on breach |
@@ -112,7 +112,7 @@ The unified error type for all pummel operations. Replaces `Result<(), String>` 
 | `Continue` | Record breach but continue |
 
 **Validation Rules**:
-- `threshold` must be > 0.0 for all metrics except FailRate (0.0–1.0)
+- `threshold` must be > 0.0 for all metrics except FailRate (0.0-1.0)
 - `duration` must parse as valid duration or be None
 - Unknown metrics produce a validation error
 

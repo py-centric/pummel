@@ -50,6 +50,7 @@ macro_rules! eval_macros {
     };
 }
 
+/// Translates normalized Pummel scenario configurations into Goose load-test attacks.
 pub struct StateTranslator;
 
 impl StateTranslator {
@@ -1015,6 +1016,7 @@ mod tests {
             reporting: vec![],
             services: vec![],
             api: None,
+            cordon: None,
         };
         let result = StateTranslator::translate(&config, None, None).await;
         assert!(result.is_ok());
@@ -1088,6 +1090,7 @@ mod tests {
             reporting: vec![],
             services: vec![],
             api: None,
+            cordon: None,
         };
         let result = StateTranslator::translate(&config, None, None).await;
         assert!(result.is_ok());
@@ -1200,6 +1203,7 @@ mod tests {
             }],
             services: vec![],
             api: None,
+            cordon: None,
         };
 
         let attack = StateTranslator::translate(&config, None, None).await;
@@ -1386,6 +1390,7 @@ mod tests {
             reporting: vec![],
             services: vec![],
             api: None,
+            cordon: None,
         };
 
         let result = crate::engine::goose::run_attack(config).await;

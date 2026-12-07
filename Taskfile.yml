@@ -10,6 +10,15 @@ vars:
   LOG_LEVEL: '{{.LOG_LEVEL | default "info"}}'
 
 tasks:
+  test:cov:
+    desc: Run Rust tests with branch coverage
+    env:
+      RUSTC_BOOTSTRAP: '1'
+      LLVM_COV: '{{.LLVM_COV | default "llvm-cov"}}'
+      LLVM_PROFDATA: '{{.LLVM_PROFDATA | default "llvm-profdata"}}'
+    cmds:
+      - cargo llvm-cov --branch --workspace
+
   default:
     desc: List all available tasks
     cmds:
@@ -183,3 +192,18 @@ tasks:
       - task: lint:workspace
       - task: test
       - task: audit
+
+  package:distrobox:
+    desc: "Export pummel for cross-Linux execution via Distrobox"
+    cmds:
+      - distrobox assemble create --file packaging/distrobox/distrobox.ini
+
+  package:flatpak:
+    desc: "Build Linux Flatpak bundle for pummel"
+    cmds:
+      - flatpak-builder --force-clean --repo=dist/flatpak-repo dist/flatpak-build packaging/flatpak/za.co.pycentric.Pummel.yml
+
+  package:appimage:
+    desc: "Build Linux AppImage bundle for pummel"
+    cmds:
+      - APPIMAGE_EXTRACT_AND_RUN=1 /home/v/Applications/bin/appimagetool-x86_64.AppImage --no-check-permissions dist/AppDir dist/pummel-x86_64.AppImage

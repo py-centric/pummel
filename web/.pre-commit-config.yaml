@@ -1,0 +1,39 @@
+# Python pre-commit configuration (also compatible with Rust prek)
+# Install: pip install pre-commit && pre-commit install && pre-commit install --hook-type pre-push
+default_stages: [pre-commit]
+fail_fast: false
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: detect-private-key
+
+  - repo: local
+    hooks:
+      - id: pummel-spec-safety-guard
+        name: Check load-testing specs for secret leaks and path traversal
+        entry: python3 -c "import re,sys; bad=[f for f in sys.argv[1:] if re.search(r'(AWS_SECRET|PRIVATE_KEY|\$\{env\.[^}]*(SECRET|TOKEN|KEY)|(?:path|body-file)\s*[:=].*\.\./)', open(f, encoding='utf-8').read())]; sys.exit('Unsafe spec pattern in: '+','.join(bad) if bad else 0)"
+        language: python
+        files: \.(pummel\.)?(yaml|yml|toml)$
+        stages: [pre-commit]
+
+      - id: typescript-lint
+        name: TypeScript typecheck (npm run lint)
+        entry: npm run lint
+        language: system
+        pass_filenames: false
+        files: \.(ts|tsx)$
+        stages: [pre-commit]
+
+      - id: engine-unit-tests
+        name: Run engine unit tests (tsx --test)
+        entry: npx --yes tsx --test src/engine/*.test.ts
+        language: system
+        pass_filenames: false
+        stages: [pre-push]

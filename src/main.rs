@@ -1,3 +1,5 @@
+//! CLI entrypoint for the `pummel` load-generation runner, importer/exporter, and control plane server.
+
 use clap::Parser;
 use pummel::engine;
 use pummel::engine::PummelError;
@@ -20,6 +22,20 @@ enum Subcommands {
         /// Output YAML file path (defaults to stdout)
         #[arg(long = "out", short = 'o')]
         out: Option<String>,
+    },
+    /// Start the localhost-only (127.0.0.1) Axum Control Plane API server
+    ControlPlane {
+        /// Port to bind on 127.0.0.1 (defaults to 8000)
+        #[arg(long, short = 'p', default_value_t = 8000)]
+        port: u16,
+
+        /// Optional SQLite database path (defaults to ~/.local/share/pummel/pummel.db)
+        #[arg(long)]
+        db: Option<String>,
+
+        /// Pre-register one or more project root directories (repeatable)
+        #[arg(long = "project", value_name = "DIR")]
+        projects: Vec<String>,
     },
 }
 
@@ -352,17 +368,44 @@ pub(crate) async fn run_app(args: Args) -> Result<(), PummelError> {
         args.option
     );
 
-    // Handle import subcommand
-    if let Some(Subcommands::Import { file, from, out }) = args.subcommand {
-        let imported_config = pummel::importer::import_file(&file, from.as_deref())?;
-        let yaml_output = serde_yaml::to_string(&imported_config)?;
-        if let Some(dest) = out {
-            fs::write(&dest, yaml_output)?;
-            println!("Successfully imported {file} to {dest}");
-        } else {
-            print!("{yaml_output}");
+    // Handle subcommands
+    match args.subcommand {
+        Some(Subcommands::Import { file, from, out }) => {
+            let imported_config = pummel::importer::import_file(&file, from.as_deref())?;
+            let yaml_output = serde_yaml::to_string(&imported_config)?;
+            if let Some(dest) = out {
+                fs::write(&dest, yaml_output)?;
+                println!("Successfully imported {file} to {dest}");
+            } else {
+                print!("{yaml_output}");
+            }
+            return Ok(());
         }
-        return Ok(());
+        Some(Subcommands::ControlPlane { port, db, projects }) => {
+            let db_path = db
+                .map(std::path::PathBuf::from)
+                .unwrap_or_else(engine::storage::PummelStore::default_db_path);
+            let store = engine::storage::PummelStore::open(&db_path)?;
+            for dir in projects {
+                match engine::projects::ProjectEntry::from_directory(&dir, None) {
+                    Ok(entry) => {
+                        let _ = store.upsert_json("projects", &entry.id, &entry);
+                        tracing::info!(
+                            "Registered project '{}' at {}",
+                            entry.name,
+                            entry.root_path
+                        );
+                    }
+                    Err(e) => {
+                        tracing::warn!("Skipping invalid --project '{}': {}", dir, e);
+                    }
+                }
+            }
+            let state = pummel::control_plane::ControlPlaneState::new(store);
+            pummel::control_plane::serve(port, state).await?;
+            return Ok(());
+        }
+        None => {}
     }
 
     let config_path = args.config.as_deref().unwrap();

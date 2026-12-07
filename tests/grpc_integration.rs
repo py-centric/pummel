@@ -42,6 +42,7 @@ async fn test_grpc_integration() -> Result<(), PummelError> {
         reporting: vec![],
         services: vec![],
         api: None,
+        cordon: None,
     };
 
     // Start mock server

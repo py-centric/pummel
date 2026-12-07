@@ -33,7 +33,7 @@ pub fn render_cluster_view(view: &PummelRootView, cx: &mut Context<PummelRootVie
                 .rounded_md()
                 .bg(rgb(0x1e293b))
                 .child(SharedString::from(format!(
-                    "{} ({}) — {} | Status: {:?} | VUs: {} | RPS: {:.1} | CPU: {:.0}%",
+                    "{} ({}) - {} | Status: {:?} | VUs: {} | RPS: {:.1} | CPU: {:.0}%",
                     w.id,
                     w.region,
                     w.endpoint,
@@ -70,7 +70,7 @@ pub fn render_cluster_view(view: &PummelRootView, cx: &mut Context<PummelRootVie
                 .items_center()
                 .justify_between()
                 .child(SharedString::from(format!(
-                    "Cluster Overview — Quorum: {} | Strategy: {:?} | Assigned VUs: {} | Total RPS: {:.1}",
+                    "Cluster Overview - Quorum: {} | Strategy: {:?} | Assigned VUs: {} | Total RPS: {:.1}",
                     if quorum_ok { "SATISFIED" } else { "DEGRADED" },
                     strategy,
                     total_vus,
@@ -141,7 +141,7 @@ pub fn render_cluster_view(view: &PummelRootView, cx: &mut Context<PummelRootVie
                 .rounded_md()
                 .bg(rgb(0x1e293b))
                 .child(SharedString::from(format!(
-                    "Auto-Scale Policy Decision: {:?} (target {} workers) — {}",
+                    "Auto-Scale Policy Decision: {:?} (target {} workers) - {}",
                     auto_scale.action, auto_scale.target_worker_count, auto_scale.reason
                 ))),
         )

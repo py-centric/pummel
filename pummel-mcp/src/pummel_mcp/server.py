@@ -120,6 +120,7 @@ def create_server() -> MCPServer:
         def make_resource_reader(c: str):
             def reader() -> str:
                 return c
+
             return reader
 
         mcp.resource(
