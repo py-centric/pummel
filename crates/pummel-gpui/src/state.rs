@@ -168,7 +168,7 @@ impl PummelAppState {
             }],
             compliance_filter: "All".to_string(),
             search_query: String::new(),
-            status_banner: "Idle — Ready".to_string(),
+            status_banner: "Idle - Ready".to_string(),
             target_concurrency: 20,
         };
         state.refresh_discovered_scenarios();

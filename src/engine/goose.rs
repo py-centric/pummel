@@ -55,6 +55,7 @@ fn run_hooks(services: &[crate::models::config::ServiceDefinition], phase: &str)
     }
 }
 
+/// Executes the configured Goose load test scenario, including prepare, startup, and shutdown hooks.
 #[allow(clippy::missing_errors_doc)]
 pub async fn run_attack(config: Configuration) -> Result<(), PummelError> {
     run_hooks(&config.services, "prepare");
@@ -386,6 +387,7 @@ mod tests {
             reporting: vec![],
             services: vec![],
             api: None,
+            cordon: None,
         };
         let result = run_attack(config).await;
         assert!(result.is_ok() || result.is_err());
@@ -504,6 +506,7 @@ mod tests {
             }],
             services: vec![],
             api: None,
+            cordon: None,
         };
 
         let result = run_attack(config).await;
@@ -565,6 +568,7 @@ mod tests {
             }],
             services: vec![],
             api: None,
+            cordon: None,
         };
 
         let res = run_attack(config).await;
@@ -586,13 +590,16 @@ mod tests {
             let _ = start_api_server(port, metrics, tx).await;
         });
 
-        // Allow server to bind
-        tokio::time::sleep(Duration::from_millis(50)).await;
-
-        // 1. GET /metrics
-        let mut stream = tokio::net::TcpStream::connect(format!("127.0.0.1:{port}"))
-            .await
-            .unwrap();
+        // Wait for server to bind with bounded retry
+        let mut stream = None;
+        for _ in 0..20 {
+            if let Ok(s) = tokio::net::TcpStream::connect(format!("127.0.0.1:{port}")).await {
+                stream = Some(s);
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(25)).await;
+        }
+        let mut stream = stream.expect("control API server should accept connections");
         stream
             .write_all(b"GET /metrics HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n")
             .await

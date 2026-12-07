@@ -38,7 +38,7 @@ cargo run -- examples/00-basic-get.yaml
 | 14 | `14-think-time.yaml` | Think time with fixed + range delays |
 | 15 | `15-shorthand.toml` | Ultra-concise TOML shorthand format |
 | 16 | `16-multiple-executions.yaml` | Two execution blocks with different scenarios |
-| 17 | `17-comprehensive.yaml` | All features combined — full e2e journey |
+| 17 | `17-comprehensive.yaml` | All features combined - full e2e journey |
 | 18 | `18-websocket.yaml` | WebSocket bidirectional message testing |
 | 19 | `19-grpc-dynamic.yaml` | Dynamic gRPC reflection (Unary + Streaming) |
 | 20 | `20-xpath-extraction.yaml` | XPath 2.0 extraction from XML responses |
@@ -46,10 +46,10 @@ cargo run -- examples/00-basic-get.yaml
 
 ## Fixture Files
 
-- `examples/payloads/login.json` — sample login request body
-- `examples/payloads/order.json` — sample order request body
-- `examples/data/users.csv` — 4 users (username,password,role)
-- `examples/data/products.csv` — 5 products (id,product,price,in_stock)
+- `examples/payloads/login.json` - sample login request body
+- `examples/payloads/order.json` - sample order request body
+- `examples/data/users.csv` - 4 users (username,password,role)
+- `examples/data/products.csv` - 5 products (id,product,price,in_stock)
 
 ## Tips
 

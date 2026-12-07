@@ -23,7 +23,7 @@ pub fn render_operations_view(
                 .rounded_md()
                 .bg(rgb(0x1e293b))
                 .child(SharedString::from(format!(
-                    "{} — {:?} | Next: {} | Runs: {} | Status: {:?}",
+                    "{} - {:?} | Next: {} | Runs: {} | Status: {:?}",
                     s.name,
                     s.recurrence,
                     s.next_run_at.format("%Y-%m-%d %H:%M UTC"),
@@ -60,7 +60,7 @@ pub fn render_operations_view(
                 .rounded_md()
                 .bg(rgb(0x1e293b))
                 .child(SharedString::from(format!(
-                    "{} ({:?}) — {} | Enabled: {}",
+                    "{} ({:?}) - {} | Enabled: {}",
                     h.name, h.provider, h.url, h.enabled
                 )))
                 .child(

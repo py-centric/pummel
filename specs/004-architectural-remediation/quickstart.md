@@ -1,6 +1,6 @@
 # Quickstart: Architectural Remediation
 
-This is an internal remediation feature — no user-facing workflow changes.
+This is an internal remediation feature - no user-facing workflow changes.
 
 ## Verification
 

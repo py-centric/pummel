@@ -49,6 +49,7 @@ async fn test_grpc_server_streaming_integration() -> Result<(), PummelError> {
         reporting: vec![],
         services: vec![],
         api: None,
+        cordon: None,
     };
 
     // Start mock server
@@ -111,6 +112,7 @@ async fn test_grpc_bidi_streaming_integration() -> Result<(), PummelError> {
         reporting: vec![],
         services: vec![],
         api: None,
+        cordon: None,
     };
 
     // Start mock server

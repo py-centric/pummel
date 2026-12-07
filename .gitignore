@@ -42,3 +42,12 @@ docs/sphinx/build/
 agent.md
 .agent/
 *.prompt.md
+# Packaging build artifacts (PyCentric pc package)
+dist/*.AppImage
+dist/*.flatpak
+dist/AppDir/
+dist/flatpak-build/
+dist/flatpak-repo/
+dist/bin/
+dist/android/
+tea.db

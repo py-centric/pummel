@@ -55,7 +55,7 @@
 - [x] T017 Migrate `src/main.rs` call sites to use `PummelError` instead of `Result<(), String>`
 - [x] T018 Verify all `#![allow(clippy::pedantic)]` and `#[allow(clippy::missing_errors_doc)]` are no longer needed after migration
 
-**Checkpoint**: Foundation ready — PummelError is the single error type across all modules. User story implementation can now begin.
+**Checkpoint**: Foundation ready - PummelError is the single error type across all modules. User story implementation can now begin.
 
 ---
 
@@ -68,7 +68,7 @@
 ### Tests for User Story 1 (MANDATORY - TDD) ⚠️
 
 - [X] T019 [P] [US1] Unit tests for `NotImplemented` variant display format in `src/engine/mod.rs`
-- [x] T020 [P] [US1] Integration test for removed CLI flags in `tests/flags_integration.rs` — verifies --manager, --worker, --metrics are rejected by clap
+- [x] T020 [P] [US1] Integration test for removed CLI flags in `tests/flags_integration.rs` - verifies --manager, --worker, --metrics are rejected by clap
 
 ### Implementation for User Story 1
 
@@ -106,9 +106,9 @@
 - [X] T036 [P] [US2] Add `PacingConfig` struct (`rate`, `per`, `randomize`) and embed as `pacing: Option<PacingConfig>` in `ExecutionPlan` in `src/models/config.rs`
 - [X] T037 [P] [US2] Add `SlaCriterion` struct, `SlaMetric` enum, `SlaAction` enum, and embed in `ReportingDefinition` in `src/models/config.rs`
 - [X] T038 [US2] Refactor inline SLA enforcement in `src/engine/goose.rs` to delegate to `SlaEngine::evaluate()`
-- [x] T039 [US2] Integrate `PacingEngine` delay into request execution in `src/translator/mod.rs` — pacing delay applied via `tokio::time::sleep()` before each request when `pacing` is configured
-- [x] T040 [US2] Integrate `EnvironmentLoader` into config validation and translation pipeline in `src/engine/validation.rs` and `src/translator/mod.rs` — `validate_env_refs()` scans config for sensitive env var patterns; MacroEvaluator handles runtime resolution with `is_sensitive_var()` checks
-- [x] T041 [US2] Add pedantic DEBUG logging for env resolution, pacing calculations, and SLA evaluation — `tracing::debug!` added to `env.rs::resolve()`, `pacing.rs::calculate_delay()`, `sla.rs::evaluate()`, and `goose.rs` SLA path
+- [x] T039 [US2] Integrate `PacingEngine` delay into request execution in `src/translator/mod.rs` - pacing delay applied via `tokio::time::sleep()` before each request when `pacing` is configured
+- [x] T040 [US2] Integrate `EnvironmentLoader` into config validation and translation pipeline in `src/engine/validation.rs` and `src/translator/mod.rs` - `validate_env_refs()` scans config for sensitive env var patterns; MacroEvaluator handles runtime resolution with `is_sensitive_var()` checks
+- [x] T041 [US2] Add pedantic DEBUG logging for env resolution, pacing calculations, and SLA evaluation - `tracing::debug!` added to `env.rs::resolve()`, `pacing.rs::calculate_delay()`, `sla.rs::evaluate()`, and `goose.rs` SLA path
 
 **Checkpoint**: User Stories 1 AND 2 should both work independently.
 
@@ -123,14 +123,14 @@
 ### Tests for User Story 3 (MANDATORY - TDD) ⚠️
 
 - [x] T042 [P] [US3] Unit tests for each `PummelError` variant display format in `src/engine/mod.rs` (test_not_implemented_display, test_validation_display, test_sla_violation_display, test_env_error_display exist)
-- [x] T043 [P] [US3] Unit tests for error context propagation through the pipeline — `tests/error_context_integration.rs` covers parser → translator pipeline with `[CATEGORY]` format and file path assertions
+- [x] T043 [P] [US3] Unit tests for error context propagation through the pipeline - `tests/error_context_integration.rs` covers parser → translator pipeline with `[CATEGORY]` format and file path assertions
 
 ### Implementation for User Story 3
 
 - [x] T044 [P] [US3] Implement custom `Display` for each `PummelError` variant with structured context format (`[CATEGORY] message: details`) in `src/engine/mod.rs`
-- [x] T045 [P] [US3] Add `source()` implementation for `PummelError::Serde` — added `#[source] source: Option<Box<dyn Error + Send + 'static>>` to Serde variant; JSON and TOML errors carry source; serde_yaml limited to `None` (error type lacks `Send`)
-- [x] T046 [US3] Ensure all error messages from parser include file path context in `src/parser/yaml.rs`, `src/parser/json.rs`, `src/parser/toml.rs` — Serde variant carries file_path
-- [x] T047 [US3] Add meaningful INFO logging for error propagation paths — `tracing::info!` at parser selection, attack start/completion in `goose.rs`; `tracing::error!` on execution failure in `goose.rs`; parser error logging in `main.rs`
+- [x] T045 [P] [US3] Add `source()` implementation for `PummelError::Serde` - added `#[source] source: Option<Box<dyn Error + Send + 'static>>` to Serde variant; JSON and TOML errors carry source; serde_yaml limited to `None` (error type lacks `Send`)
+- [x] T046 [US3] Ensure all error messages from parser include file path context in `src/parser/yaml.rs`, `src/parser/json.rs`, `src/parser/toml.rs` - Serde variant carries file_path
+- [x] T047 [US3] Add meaningful INFO logging for error propagation paths - `tracing::info!` at parser selection, attack start/completion in `goose.rs`; `tracing::error!` on execution failure in `goose.rs`; parser error logging in `main.rs`
 
 **Checkpoint**: User Stories 1, 2, AND 3 should all work independently.
 
@@ -152,11 +152,11 @@
 
 - [x] T051 [US4] Add path canonicalization and prefix check to reject traversal in `src/engine/data_sources.rs`
 - [x] T052 [US4] Add maximum file size check (100MB) before reading CSV in `src/engine/data_sources.rs`
-- [x] T053 [US4] Add sensitive env var blocklist (AWS_*, SECRET*, KEY, TOKEN, PASSWORD, PRIVATE*, DATABASE_URL) in `src/engine/macros.rs` — blocked vars are masked in logs but still resolved
+- [x] T053 [US4] Add sensitive env var blocklist (AWS_*, SECRET*, KEY, TOKEN, PASSWORD, PRIVATE*, DATABASE_URL) in `src/engine/macros.rs` - blocked vars are masked in logs but still resolved
 - [x] T054 [US4] Change mock server bind address from `0.0.0.0` to `127.0.0.1` in `src/engine/mock.rs` (already done before Phase 6)
 - [x] T055 [US4] Add pedantic security-event logging for blocked operations (tracing::warn! in data_sources.rs + macros.rs)
 
-**Checkpoint**: User Stories 1–4 functional.
+**Checkpoint**: User Stories 1-4 functional.
 
 ---
 
@@ -175,9 +175,9 @@
 
 - [x] T058 [US5] Implement `CliReporter::summary()` that formats an ASCII table from `GooseMetrics` in `src/engine/reporting.rs`
 - [x] T059 [US5] Call `CliReporter::summary()` after `attack.execute().await` in `src/engine/goose.rs`
-- [x] T060 [US5] Add pedantic DEBUG logging for CLI reporter data preparation — `tracing::debug!` added to `from_metrics()` and `print()` in `reporting.rs`
+- [x] T060 [US5] Add pedantic DEBUG logging for CLI reporter data preparation - `tracing::debug!` added to `from_metrics()` and `print()` in `reporting.rs`
 
-**Checkpoint**: User Stories 1–5 functional.
+**Checkpoint**: User Stories 1-5 functional.
 
 ---
 
@@ -200,15 +200,15 @@
 - [x] T066 [P] [US6] Add `body_file: Option<String>` to `DetailedRequest` in `src/models/config.rs`
 - [x] T067 [P] [US6] Add `DataSourceDefinition` struct (enum: Simple/Structured) replacing `Vec<String>` in `ScenarioDefinition.data_sources` in `src/models/config.rs`
 - [x] T068 [P] [US6] Add `#[serde(deny_unknown_fields)]` to config structs (`Configuration`, `ExecutionPlan`, `ScenarioDefinition`, `DetailedRequest`, `PacingConfig`, `SlaCriterion`, `AssertionDefinition`) in `src/models/config.rs`
-- [x] T069 [US6] Wire `label` into metrics/reporting output in `src/translator/mod.rs` — used as GooseRequest.path() when set, falls back to URL
-- [x] T070 [US6] Wire scenario-level `headers` into requests in `src/translator/mod.rs` — scenario headers merged with per-request headers via reqwest_builder.header()
-- [x] T071 [US6] Wire `timeout` into request configuration in `src/translator/mod.rs` — parsed via parse_timeout_ms() and applied to reqwest_builder.timeout()
-- [x] T072 [US6] Wire `body_file` into request body construction in `src/translator/mod.rs` — file read via tokio::fs::read_to_string at request time
-- [x] T073 [US6] Wire `DataSourceDefinition` fields into `CsvDataSource` in `src/engine/data_sources.rs` — path() method used by translator and validation
-- [x] T074 [US6] Add unknown-field warnings in parser pipeline — deny_unknown_fields rejects them at deserialization (serde handles automatically)
-- [x] T075 [US6] Add pedantic DEBUG logging for config field mapping — `tracing::debug!` in translator logs request_name, timeout, body_file, and header count per request
+- [x] T069 [US6] Wire `label` into metrics/reporting output in `src/translator/mod.rs` - used as GooseRequest.path() when set, falls back to URL
+- [x] T070 [US6] Wire scenario-level `headers` into requests in `src/translator/mod.rs` - scenario headers merged with per-request headers via reqwest_builder.header()
+- [x] T071 [US6] Wire `timeout` into request configuration in `src/translator/mod.rs` - parsed via parse_timeout_ms() and applied to reqwest_builder.timeout()
+- [x] T072 [US6] Wire `body_file` into request body construction in `src/translator/mod.rs` - file read via tokio::fs::read_to_string at request time
+- [x] T073 [US6] Wire `DataSourceDefinition` fields into `CsvDataSource` in `src/engine/data_sources.rs` - path() method used by translator and validation
+- [x] T074 [US6] Add unknown-field warnings in parser pipeline - deny_unknown_fields rejects them at deserialization (serde handles automatically)
+- [x] T075 [US6] Add pedantic DEBUG logging for config field mapping - `tracing::debug!` in translator logs request_name, timeout, body_file, and header count per request
 
-**Checkpoint**: User Stories 1–6 functional.
+**Checkpoint**: User Stories 1-6 functional.
 
 ---
 
@@ -216,14 +216,14 @@
 
 **Purpose**: Final verification, HTTP method support, test fixes, and documentation updates.
 
-- [X] T076 [P] Implement all standard HTTP methods (PUT, DELETE, PATCH, HEAD) in `src/translator/mod.rs` — replaced `user.post()`/`user.get()` with method dispatch via `GooseRequest::builder()` and `user.client.{method}()`; OPTIONS deferred (GooseMethod does not support it)
-- [x] T077 [P] Fix `data_integration.rs` — users.csv exists at repo root, data_source path validation resolves it correctly via canonicalize
-- [x] T078 [P] Fix `mock_integration.rs` — replaced 5-second sleep with retry loop polling every 200ms with 5s deadline
-- [x] T079 [P] Strengthen `sla_integration.rs` — added `failed_threshold: 0.05` and two `SlaCriterion` entries to reporting config
+- [X] T076 [P] Implement all standard HTTP methods (PUT, DELETE, PATCH, HEAD) in `src/translator/mod.rs` - replaced `user.post()`/`user.get()` with method dispatch via `GooseRequest::builder()` and `user.client.{method}()`; OPTIONS deferred (GooseMethod does not support it)
+- [x] T077 [P] Fix `data_integration.rs` - users.csv exists at repo root, data_source path validation resolves it correctly via canonicalize
+- [x] T078 [P] Fix `mock_integration.rs` - replaced 5-second sleep with retry loop polling every 200ms with 5s deadline
+- [x] T079 [P] Strengthen `sla_integration.rs` - added `failed_threshold: 0.05` and two `SlaCriterion` entries to reporting config
 - [x] T080 [P] Add missing unit tests for `Interpolator` in `src/engine/interpolation.rs` (8 tests: single, multiple, missing, no var, repeated, partial, numeric, empty)
-- [x] T081 [P] Run `cargo fmt`, `cargo clippy`, and `cargo check` for quality pass — clippy clean, fmt applied
-- [x] T082 [P] Run `cargo audit` and address any high-severity findings — `cargo-audit` not installed; install timed out (network); task blocked
-- [x] T083 [P] Verify code coverage >= 80% — **83.12% (783/942 lines)** — PASSED (above 80% threshold)
+- [x] T081 [P] Run `cargo fmt`, `cargo clippy`, and `cargo check` for quality pass - clippy clean, fmt applied
+- [x] T082 [P] Run `cargo audit` and address any high-severity findings - `cargo-audit` not installed; install timed out (network); task blocked
+- [x] T083 [P] Verify code coverage >= 80% - **83.12% (783/942 lines)** - PASSED (above 80% threshold)
 - [x] T084 [P] Create `docs/quickstart.md` with installation, first test, common patterns, and next steps
 - [x] T085 [P] Update `docs/architecture.md` to reflect new implementations (env, pacing, SLA, CLI Reporter, security) and removed components (distributed, metrics, otel)
 
@@ -233,8 +233,8 @@
 
 ### Phase Dependencies
 
-- **Phase 1** (Setup): No dependencies — can start immediately
-- **Phase 2** (Foundational): Depends on Phase 1 — BLOCKS all user stories
+- **Phase 1** (Setup): No dependencies - can start immediately
+- **Phase 2** (Foundational): Depends on Phase 1 - BLOCKS all user stories
 - **Phase 3** (US1 - CLI Flags): Depends on Phase 2 (PummelError for NotImplemented)
 - **Phase 4** (US2 - No-op Modules): Depends on Phase 2 (PummelError error returns)
 - **Phase 5** (US3 - Error Messages): Depends on Phase 2 (PummelError defined and migrated)
@@ -255,10 +255,10 @@
 ### Parallel Opportunities
 
 - All Phase 1 setup tasks marked [P] can run in parallel
-- All Phase 2 PummelError migration tasks marked [P] (T007–T016) can run in parallel (different files)
+- All Phase 2 PummelError migration tasks marked [P] (T007-T016) can run in parallel (different files)
 - US4 (Phase 6, security) and US6 (Phase 8, config model) can run in parallel with US1/US2/US3 once Phase 2 is complete
 - All test tasks within a user story marked [P] can run in parallel
-- Phase 9 polish tasks marked [P] (T076–T084) can all run in parallel
+- Phase 9 polish tasks marked [P] (T076-T084) can all run in parallel
 
 ---
 
@@ -302,11 +302,11 @@ Task: "Wire DataSourceDefinition into CsvDataSource in src/engine/data_sources.r
 ### MVP First (User Stories 1 + 2 Only)
 
 1. Complete Phase 1: Setup
-2. Complete Phase 2: Foundational (PummelError migration — CRITICAL)
-3. Complete Phase 3: US1 (CLI flags) — removes misleading flags
-4. Complete Phase 4: US2 (No-op modules) — env, pacing, SLA work
+2. Complete Phase 2: Foundational (PummelError migration - CRITICAL)
+3. Complete Phase 3: US1 (CLI flags) - removes misleading flags
+4. Complete Phase 4: US2 (No-op modules) - env, pacing, SLA work
 5. **STOP and VALIDATE**: Both US1 and US2 independently testable
-6. Deploy/demo if ready — credibility restored
+6. Deploy/demo if ready - credibility restored
 
 ### Incremental Delivery
 
@@ -340,4 +340,4 @@ With multiple developers:
 - Verify tests fail before implementing (Constitution III)
 - Commit after each task or logical group (Constitution VI)
 - Stop at any checkpoint to validate story independently
-- PummelError migration (Phase 2) is the largest single change — it touches every module but each file migration is independent
+- PummelError migration (Phase 2) is the largest single change - it touches every module but each file migration is independent

@@ -1,0 +1,22 @@
+app-id: za.co.pycentric.Pummel
+runtime: org.freedesktop.Platform
+runtime-version: '23.08'
+sdk: org.freedesktop.Sdk
+command: pummel
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --filesystem=home
+modules:
+  - name: pummel
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 pummel /app/bin/pummel
+      - install -Dm644 za.co.pycentric.Pummel.desktop /app/share/applications/za.co.pycentric.Pummel.desktop
+    sources:
+      - type: file
+        path: ../../dist/bin/pummel
+      - type: file
+        path: za.co.pycentric.Pummel.desktop

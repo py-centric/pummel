@@ -1,4 +1,4 @@
-# Weighted scenarios — 80% traffic to main, 20% to canary
+# Weighted scenarios - 80% traffic to main, 20% to canary
 execution:
   - concurrency: 10
     ramp-up: 3s

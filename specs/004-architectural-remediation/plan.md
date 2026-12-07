@@ -11,7 +11,7 @@ Remediate gaps between spec claims and actual implementation in pummel: implemen
 
 **Language/Version**: Rust 2024 edition  
 **Primary Dependencies**: goose 0.18, tokio 1.x, serde/serde_yaml/serde_json, toml 0.8, regex, axum 0.8, clap 4.6, thiserror 2.0, csv 1.3, fake 2.9, uuid 1.6, tracing/tracing-subscriber, quick-xml 0.31, prometheus 0.13 (candidate for removal), opentelemetry 0.21 (candidate for removal)  
-**Storage**: N/A — CLI load testing tool, file-based config only  
+**Storage**: N/A - CLI load testing tool, file-based config only  
 **Testing**: cargo test (cargo-llvm-cov for coverage, 80% minimum)  
 **Target Platform**: Linux (cross-platform Rust)  
 **Project Type**: CLI tool  
@@ -32,7 +32,7 @@ Remediate gaps between spec claims and actual implementation in pummel: implemen
 | V. Automation & Verification | ⚠️ GATE | 80% coverage must be maintained/improved. Modules with 0% coverage (goose.rs, reporting.rs, data_sources.rs, interpolation.rs) must be brought to >=80% |
 | VI. Conventional & Atomic Commits | ✅ PASS | Standard practice |
 | VII. History Management | ✅ PASS | Rebase to main |
-| VIII. Licensing & Compliance | ✅ PASS | prometheus/opentelemetry are Apache 2.0 — safe to remove if stripping flags |
+| VIII. Licensing & Compliance | ✅ PASS | prometheus/opentelemetry are Apache 2.0 - safe to remove if stripping flags |
 | IX. Pedantic Observability | ✅ PASS | New env/pacing/sla implementations must include DEBUG-level logging |
 | X. Security-First Architecture | ✅ PASS | Security hardening is core to this feature. config/settings.env format must be respected |
 | XI. Simplicity & YAGNI | ✅ PASS | Scope bounded to fixing existing gaps; no new feature creep |
@@ -43,7 +43,7 @@ Remediate gaps between spec claims and actual implementation in pummel: implemen
 |------|--------|-------|
 | Linting/Formatting | ✅ PASS | cargo clippy, cargo fmt, cargo check must pass |
 | Security Audit | ⚠️ GATE | cargo audit must report no high-severity issues. May fail due to dependency vulnerabilities |
-| Test Coverage | ⚠️ GATE | >=80% coverage required. Current coverage unknown — must measure baseline first |
+| Test Coverage | ⚠️ GATE | >=80% coverage required. Current coverage unknown - must measure baseline first |
 | Code Review | ✅ PASS | All changes reviewed for constitution compliance |
 
 ## Project Structure
@@ -65,7 +65,7 @@ specs/004-architectural-remediation/
 
 ```text
 src/
-├── main.rs              # CLI entrypoint — fix flag behavior
+├── main.rs              # CLI entrypoint - fix flag behavior
 ├── lib.rs               # Module declarations
 ├── models/
 │   └── config.rs        # Extend Configuration model (label, headers, timeout, etc.)
@@ -103,8 +103,8 @@ tests/
 └── branching_integration.rs
 ```
 
-**Structure Decision**: Single Rust project (existing structure unchanged). All remediation work happens in existing files under `src/engine/`, `src/models/config.rs`, `src/translator/mod.rs`, and `src/main.rs`. No new source files needed — the no-op modules (env.rs, pacing.rs, sla.rs) already exist as stubs.
+**Structure Decision**: Single Rust project (existing structure unchanged). All remediation work happens in existing files under `src/engine/`, `src/models/config.rs`, `src/translator/mod.rs`, and `src/main.rs`. No new source files needed - the no-op modules (env.rs, pacing.rs, sla.rs) already exist as stubs.
 
 ## Complexity Tracking
 
-No violations — feature is well-scoped, uses existing project structure, and adds no new architectural layers.
+No violations - feature is well-scoped, uses existing project structure, and adds no new architectural layers.

@@ -8,7 +8,7 @@
 
 **Decision**: Extend `PummelError` enum with specific variants covering all error paths.
 
-**Rationale**: The existing `PummelError` has 3 variants all carrying `String` — too generic. Each error path in the codebase maps to a distinct variant with structured context.
+**Rationale**: The existing `PummelError` has 3 variants all carrying `String` - too generic. Each error path in the codebase maps to a distinct variant with structured context.
 
 | Error Source | Current | Proposed Variant | Context Fields |
 |---|---|---|---|
@@ -26,15 +26,15 @@
 
 ---
 
-### 2. CLI Flags — Strip vs. Implement
+### 2. CLI Flags - Strip vs. Implement
 
 **Decision**: Strip unimplemented CLI flags (`--manager`, `--worker`, `--metrics`, `--otel`) and mark as "planned for future release" in README.
 
 **Rationale**: Proper distributed execution and observability instrumentation require significant infrastructure work (network protocol, /metrics HTTP server, OTel SDK integration). Stripping now eliminates false user expectations. Re-implement later when these features are genuinely ready.
 
 **Alternatives considered**: 
-- Keep flags with "not implemented" error messages — creates ongoing maintenance burden of flags that do nothing
-- Full implementation — scope too large for current remediation sprint (would require distributed consensus, metrics HTTP server, OTel trace propagation)
+- Keep flags with "not implemented" error messages - creates ongoing maintenance burden of flags that do nothing
+- Full implementation - scope too large for current remediation sprint (would require distributed consensus, metrics HTTP server, OTel trace propagation)
 
 **Affected files**: `src/main.rs` (remove flags + env var scaffolding), `Cargo.toml` (remove prometheus + opentelemetry deps), `README.md` (update feature list)
 
@@ -54,7 +54,7 @@
 
 **Alternatives considered**: 
 - Explicit allowlist (too restrictive, requires updating for each new env var)
-- No protection (current behavior — all env vars exposed)
+- No protection (current behavior - all env vars exposed)
 
 ---
 
@@ -79,10 +79,10 @@ The existing `ExecutionPlan.throughput` feeds into this engine. Additional confi
 **Decision**: Implement `CliReporter` using `GooseMetrics` data structure, outputting an ASCII table to stdout.
 
 **Data sources from GooseMetrics**:
-- `stats.requests` — HashMap of `GooseRequestMetricAggregate` (method, path, success_count, fail_count, raw_data with counter/total_time/minimum_time/maximum_time)
-- `stats.duration` — total test duration in seconds
+- `stats.requests` - HashMap of `GooseRequestMetricAggregate` (method, path, success_count, fail_count, raw_data with counter/total_time/minimum_time/maximum_time)
+- `stats.duration` - total test duration in seconds
 - `stats.maximum_users` / `stats.total_users`
-- `stats.errors` — error aggregates
+- `stats.errors` - error aggregates
 
 **Output format**:
 ```
@@ -117,7 +117,7 @@ Avg Latency: 142ms    p95: 412ms    p99: 891ms
 | `timeout` | `Option<String>` | `DetailedRequest` | None (no timeout) |
 | `body-file` | `Option<PathBuf>` | `DetailedRequest` | None |
 | `pacing` | `Option<PacingConfig>` | `ExecutionPlan` | None |
-| DataSourceDefinition | struct | `ScenarioDefinition` replacing `Vec<String>` | — |
+| DataSourceDefinition | struct | `ScenarioDefinition` replacing `Vec<String>` | - |
 
 **Serde safety**: All new fields use `#[serde(default)]` to maintain backward compatibility with existing configs.
 

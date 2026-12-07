@@ -4,12 +4,14 @@ use crate::models::config::{
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
+/// Compact shorthand configuration syntax prior to canonical normalization.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ShorthandConfiguration {
     pub execution: ShorthandExecution,
     pub scenarios: HashMap<String, ShorthandScenario>,
 }
 
+/// Single or multi-plan execution section in shorthand configuration syntax.
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum ShorthandExecution {
@@ -17,6 +19,7 @@ pub enum ShorthandExecution {
     Multiple(Vec<ShorthandExecutionPlan>),
 }
 
+/// Single shorthand execution plan entry.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ShorthandExecutionPlan {
     pub concurrency: usize,
@@ -34,14 +37,17 @@ fn default_hold_for() -> String {
     "10s".to_string()
 }
 
+/// Shorthand scenario listing request URLs as plain strings.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ShorthandScenario {
     pub requests: Vec<String>,
 }
 
+/// Normalizes shorthand load-test configurations into canonical [`Configuration`] values.
 pub struct SchemaNormalizer;
 
 impl SchemaNormalizer {
+    /// Converts a [`ShorthandConfiguration`] into a full canonical [`Configuration`].
     #[must_use]
     pub fn normalize_shorthand(shorthand: ShorthandConfiguration) -> Configuration {
         let execution = match shorthand.execution {
@@ -130,6 +136,7 @@ impl SchemaNormalizer {
             reporting: Vec::new(),
             services: vec![],
             api: None,
+            cordon: None,
         }
     }
 }

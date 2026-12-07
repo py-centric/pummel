@@ -33,6 +33,7 @@ pub struct HarFile {
     pub log: HarLog,
 }
 
+/// Top-level HAR `log` envelope containing pages and recorded entries.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct HarLog {
     pub version: Option<String>,
@@ -42,18 +43,21 @@ pub struct HarLog {
     pub entries: Vec<HarEntry>,
 }
 
+/// HAR generator application metadata.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct HarCreator {
     pub name: Option<String>,
     pub version: Option<String>,
 }
 
+/// Recorded page entry within a HAR capture.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct HarPage {
     pub id: Option<String>,
     pub title: Option<String>,
 }
 
+/// Single HTTP transaction captured in a HAR archive.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct HarEntry {
     #[serde(rename = "startedDateTime")]
@@ -64,6 +68,7 @@ pub struct HarEntry {
     pub timings: Option<HarTimings>,
 }
 
+/// Recorded HTTP request details inside a HAR entry.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct HarRequest {
     pub method: String,
@@ -74,12 +79,14 @@ pub struct HarRequest {
     pub post_data: Option<HarPostData>,
 }
 
+/// Single HTTP header name/value pair in a HAR capture.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct HarHeader {
     pub name: String,
     pub value: String,
 }
 
+/// Recorded request body payload inside a HAR request.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct HarPostData {
     #[serde(rename = "mimeType")]
@@ -87,6 +94,7 @@ pub struct HarPostData {
     pub text: Option<String>,
 }
 
+/// Recorded HTTP response summary inside a HAR entry.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct HarResponse {
     pub status: u16,
@@ -94,6 +102,7 @@ pub struct HarResponse {
     pub status_text: Option<String>,
 }
 
+/// Phase timing breakdown recorded for a HAR entry.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct HarTimings {
     pub wait: Option<f64>,
@@ -287,6 +296,7 @@ pub fn import_har_with_options(
         reporting: Vec::new(),
         services: Vec::new(),
         api: None,
+        cordon: None,
     })
 }
 

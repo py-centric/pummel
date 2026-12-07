@@ -93,7 +93,9 @@ def parse_validation_output(
     translation_successful = exit_code == 0 or "Translating to Goose Attack" in combined
 
     data_sources: dict[str, str] = {}
-    ds_matches = re.findall(r"\[(OK|FAIL)\] Verifying data-source:\s*([^\n]+)", combined)
+    ds_matches = re.findall(
+        r"\[(OK|FAIL)\] Verifying data-source:\s*([^\n]+)", combined
+    )
     for status, path in ds_matches:
         data_sources[path.strip()] = "verified" if status == "OK" else "missing"
 
@@ -108,7 +110,11 @@ def parse_validation_output(
         if err_match:
             error = err_match.group(1).strip()
         else:
-            error = combined if combined else f"Validation failed with exit code {exit_code}"
+            error = (
+                combined
+                if combined
+                else f"Validation failed with exit code {exit_code}"
+            )
 
     return ValidationResult(
         is_valid=is_valid,
@@ -122,9 +128,7 @@ def parse_validation_output(
     )
 
 
-def parse_metrics_output(
-    exit_code: int, stdout: str, stderr: str
-) -> LoadTestMetrics:
+def parse_metrics_output(exit_code: int, stdout: str, stderr: str) -> LoadTestMetrics:
     """Parse Pummel and Goose execution summary output into LoadTestMetrics."""
     combined = f"{stdout}\n{stderr}".strip()
 

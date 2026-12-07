@@ -75,7 +75,7 @@ A team runs load tests in a CI/CD pipeline. Config files reference CSV data sour
 
 ### User Story 5 - Terminal Output After Test Execution (Priority: P3)
 
-An engineer runs a 5-minute load test. After completion, they see a summary table showing total requests, success rate, average latency, and requests per second — without needing to open a file or enable verbose logging.
+An engineer runs a 5-minute load test. After completion, they see a summary table showing total requests, success rate, average latency, and requests per second - without needing to open a file or enable verbose logging.
 
 **Why this priority**: Every test run should provide immediate feedback. Currently users get no terminal output after a test completes, making it impossible to quickly assess results.
 
@@ -152,13 +152,13 @@ A user migrates an existing Taurus YAML test suite to pummel. Fields like `label
 
 ### Measurable Outcomes
 
-- **SC-001**: No CLI flag produces silent no-op behavior — every flag either works or clearly explains why it is unavailable
+- **SC-001**: No CLI flag produces silent no-op behavior - every flag either works or clearly explains why it is unavailable
 - **SC-002**: Environment variables referenced in config files as `${env.VAR}` are resolved correctly in all supported formats
 - **SC-003**: Request rate limits are enforced within 5% of the configured value under steady-state conditions
 - **SC-004**: All error messages include at least 3 contextual pieces of information (what failed, where, and why)
 - **SC-005**: Configs with `../` path traversal in data-source paths are rejected 100% of the time
 - **SC-006**: Unknown fields in configuration files produce warnings that are visible to the user
-- **SC-007**: Test completion always produces visible terminal output — zero silent exits
+- **SC-007**: Test completion always produces visible terminal output - zero silent exits
 - **SC-008**: All 8 existing integration tests pass without external file dependencies
 - **SC-009**: Configs using standard Taurus fields (`label`, `headers`, `timeout`, `body-file`) parse without errors and apply the configured behavior
 
@@ -169,5 +169,5 @@ A user migrates an existing Taurus YAML test suite to pummel. Fields like `label
 - The Goose engine is the only execution backend and will remain so for the foreseeable future
 - Environment variables accessible to the process are intended to be accessible from config files, except for well-known sensitive patterns
 - The mock server is a development/testing tool and does not need production-grade security hardening beyond localhost binding
-- WebSocket and gRPC support is not yet a priority for users — the primary need is honest error messages until proper implementation
+- WebSocket and gRPC support is not yet a priority for users - the primary need is honest error messages until proper implementation
 - CLI output is the primary feedback channel for users; HTML and JUnit reports are secondary

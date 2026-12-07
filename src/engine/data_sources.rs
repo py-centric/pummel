@@ -6,37 +6,61 @@ use std::path::{Path, PathBuf};
 
 const MAX_FILE_SIZE: u64 = 100 * 1024 * 1024; // 100MB
 
-/// Validates a file path for security: rejects path traversal and non-existent files.
+/// Validates a file path for security against one or more allowed project root directories.
+/// Rejects path traversal outside all allowed roots and non-existent files.
 /// Returns the canonicalized path if valid.
 #[allow(clippy::missing_errors_doc)]
-pub fn validate_path<P: AsRef<Path>>(path: P) -> Result<PathBuf, PummelError> {
+pub fn validate_path_within_roots<P: AsRef<Path>>(
+    path: P,
+    allowed_roots: &[PathBuf],
+) -> Result<PathBuf, PummelError> {
     let path_ref = path.as_ref();
     let canonical = path_ref.canonicalize().map_err(|e| PummelError::Io {
         source: e,
         context: format!("Failed to resolve path '{}'", path_ref.display()),
     })?;
 
-    // Get the project root (where Cargo.toml lives) as the allowed base
+    let mut canonical_roots = Vec::with_capacity(allowed_roots.len());
+    for root in allowed_roots {
+        if let Ok(canon_root) = root.canonicalize() {
+            canonical_roots.push(canon_root);
+        }
+    }
+
+    if canonical_roots
+        .iter()
+        .any(|root| canonical.starts_with(root))
+    {
+        return Ok(canonical);
+    }
+
+    let roots_desc = canonical_roots
+        .iter()
+        .map(|r| r.display().to_string())
+        .collect::<Vec<_>>()
+        .join(", ");
+    let reason = format!(
+        "Path '{}' resolves to '{}' which is outside the project directory root(s): [{}]",
+        path_ref.display(),
+        canonical.display(),
+        roots_desc
+    );
+    tracing::warn!("[SECURITY] Path traversal blocked: {reason}");
+    Err(PummelError::Validation {
+        field: "data-source path".to_string(),
+        reason,
+    })
+}
+
+/// Validates a file path for security: rejects path traversal outside the current working directory.
+/// Returns the canonicalized path if valid.
+#[allow(clippy::missing_errors_doc)]
+pub fn validate_path<P: AsRef<Path>>(path: P) -> Result<PathBuf, PummelError> {
     let project_root = std::env::current_dir().map_err(|e| PummelError::Io {
         source: e,
         context: "Failed to determine project root".to_string(),
     })?;
-
-    if !canonical.starts_with(&project_root) {
-        let reason = format!(
-            "Path '{}' resolves to '{}' which is outside the project directory '{}'",
-            path_ref.display(),
-            canonical.display(),
-            project_root.display()
-        );
-        tracing::warn!("[SECURITY] Path traversal blocked: {reason}");
-        return Err(PummelError::Validation {
-            field: "data-source path".to_string(),
-            reason,
-        });
-    }
-
-    Ok(canonical)
+    validate_path_within_roots(path, &[project_root])
 }
 
 /// Checks that a file does not exceed the maximum allowed size.
@@ -64,11 +88,13 @@ pub fn check_file_size<P: AsRef<Path>>(path: P) -> Result<(), PummelError> {
     Ok(())
 }
 
+/// In-memory CSV row provider for scenario request parameterization.
 pub struct CsvDataSource {
     records: Vec<HashMap<String, String>>,
 }
 
 impl CsvDataSource {
+    /// Loads CSV records from `path` after path validation and file size checks.
     #[allow(clippy::missing_errors_doc)]
     pub fn new<P: AsRef<Path>>(path: P) -> Result<Self, PummelError> {
         // Security: validate path first
@@ -98,6 +124,7 @@ impl CsvDataSource {
         Ok(CsvDataSource { records })
     }
 
+    /// Returns a CSV record using wrap-around indexing across loaded rows.
     #[must_use]
     pub fn get_record(&self, index: usize) -> Option<&HashMap<String, String>> {
         if self.records.is_empty() {

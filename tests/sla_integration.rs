@@ -69,7 +69,7 @@ async fn test_sla_and_pacing_integration() {
             org: None,
             bucket: None,
             interval: None,
-            // fail-rate threshold of 5% — mock always returns 200, so this should pass
+            // fail-rate threshold of 5% - mock always returns 200, so this should pass
             failed_threshold: Some(0.05),
             sla: vec![
                 SlaCriterion {
