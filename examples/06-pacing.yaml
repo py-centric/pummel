@@ -1,4 +1,4 @@
-# Pacing / rate limiting — 5 requests per second
+# Pacing / rate limiting - 5 requests per second
 execution:
   - concurrency: 2
     ramp-up: 2s

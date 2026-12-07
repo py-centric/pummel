@@ -18,6 +18,7 @@ pub struct OpenApiSpec {
     pub paths: HashMap<String, OpenApiPathItem>,
 }
 
+/// OpenAPI `info` metadata block.
 #[derive(Debug, Serialize, Deserialize, Clone, Default)]
 pub struct OpenApiInfo {
     pub title: Option<String>,
@@ -25,12 +26,14 @@ pub struct OpenApiInfo {
     pub description: Option<String>,
 }
 
+/// OpenAPI server base URL entry.
 #[derive(Debug, Serialize, Deserialize, Clone, Default)]
 pub struct OpenApiServer {
     pub url: String,
     pub description: Option<String>,
 }
 
+/// HTTP methods and shared parameters bound to an OpenAPI path.
 #[derive(Debug, Serialize, Deserialize, Clone, Default)]
 pub struct OpenApiPathItem {
     pub get: Option<OpenApiOperation>,
@@ -43,6 +46,7 @@ pub struct OpenApiPathItem {
     pub parameters: Vec<OpenApiParameter>,
 }
 
+/// Individual OpenAPI operation definition for an HTTP method.
 #[derive(Debug, Serialize, Deserialize, Clone, Default)]
 pub struct OpenApiOperation {
     pub summary: Option<String>,
@@ -57,6 +61,7 @@ pub struct OpenApiOperation {
     pub responses: HashMap<String, OpenApiResponse>,
 }
 
+/// OpenAPI parameter specification (path, query, header, or cookie).
 #[derive(Debug, Serialize, Deserialize, Clone, Default)]
 pub struct OpenApiParameter {
     pub name: String,
@@ -69,6 +74,7 @@ pub struct OpenApiParameter {
     pub schema: Option<serde_json::Value>,
 }
 
+/// OpenAPI request body definition keyed by media type.
 #[derive(Debug, Serialize, Deserialize, Clone, Default)]
 pub struct OpenApiRequestBody {
     pub description: Option<String>,
@@ -77,12 +83,14 @@ pub struct OpenApiRequestBody {
     pub content: Option<HashMap<String, OpenApiMediaType>>,
 }
 
+/// OpenAPI media type schema and example value.
 #[derive(Debug, Serialize, Deserialize, Clone, Default)]
 pub struct OpenApiMediaType {
     pub example: Option<serde_json::Value>,
     pub schema: Option<serde_json::Value>,
 }
 
+/// OpenAPI response description entry.
 #[derive(Debug, Serialize, Deserialize, Clone, Default)]
 pub struct OpenApiResponse {
     pub description: Option<String>,
@@ -398,6 +406,7 @@ pub fn import_openapi(content: &str) -> Result<Configuration, PummelError> {
         reporting: Vec::new(),
         services: Vec::new(),
         api: None,
+        cordon: None,
     })
 }
 

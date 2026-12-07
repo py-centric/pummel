@@ -96,6 +96,7 @@ mod tests {
             reporting: vec![],
             services: vec![],
             api: None,
+            cordon: None,
         };
 
         let yaml = export_taurus(&config).expect("taurus export should succeed");
@@ -120,6 +121,7 @@ mod tests {
             reporting: vec![],
             services: vec![],
             api: None,
+            cordon: None,
         };
         let res = export_taurus(&config);
         assert!(matches!(res, Err(PummelError::Validation { field, .. }) if field == "scenarios"));
@@ -144,6 +146,7 @@ mod tests {
             reporting: vec![],
             services: vec![],
             api: None,
+            cordon: None,
         };
         let res = export_taurus(&config);
         assert!(matches!(res, Err(PummelError::Validation { field, .. }) if field == "execution"));
@@ -176,6 +179,7 @@ mod tests {
             reporting: vec![],
             services: vec![],
             api: None,
+            cordon: None,
         };
         let res = export_taurus(&config);
         assert!(

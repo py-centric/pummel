@@ -39,6 +39,7 @@ async fn test_distributed_and_metrics_integration() {
         reporting: vec![],
         services: vec![],
         api: None,
+        cordon: None,
     };
 
     unsafe {

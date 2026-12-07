@@ -179,13 +179,13 @@
 - [ ] T805 [tests] Add unit tests for mock server edge cases in `src/engine/mock.rs`
   - Method mismatch, 404 fallback, multiple scenarios with same path
 
-- [ ] T806 [tests] Fix `data_integration.rs` — create or mock `users.csv` so test doesn't fail with file not found
+- [ ] T806 [tests] Fix `data_integration.rs` - create or mock `users.csv` so test doesn't fail with file not found
 
-- [ ] T807 [tests] Fix `distributed_integration.rs` — either test actual distributed behavior or remove
+- [ ] T807 [tests] Fix `distributed_integration.rs` - either test actual distributed behavior or remove
 
-- [ ] T808 [tests] Fix `mock_integration.rs` — replace 5s race condition sleep with proper retry/await pattern, add assertions
+- [ ] T808 [tests] Fix `mock_integration.rs` - replace 5s race condition sleep with proper retry/await pattern, add assertions
 
-- [ ] T809 [tests] Strengthen `sla_integration.rs` — set a `failed_threshold` and verify breach detection
+- [ ] T809 [tests] Strengthen `sla_integration.rs` - set a `failed_threshold` and verify breach detection
 
 ---
 
@@ -193,7 +193,7 @@
 
 **Purpose**: Make the codebase honest about what it delivers.
 
-- [ ] T901 [spec] Update `specs/001-pummel-core/tasks.md` — unmark tasks that are incomplete:
+- [ ] T901 [spec] Update `specs/001-pummel-core/tasks.md` - unmark tasks that are incomplete:
   - T047 (sla): file is no-op → uncheck
   - T048 (pacing): file is no-op → uncheck
   - T049 (distributed): only env vars → uncheck
@@ -223,7 +223,7 @@
 
 ## Dependencies & Execution Order
 
-- **Phase 1** (No-Op Modules): Foundation — must be completed first
+- **Phase 1** (No-Op Modules): Foundation - must be completed first
 - **Phase 2** (Error Handling): Can start after Phase 1 conceptually, independent files
 - **Phase 3** (CLI Flags): Can run in parallel with Phase 1
 - **Phase 4** (CLI Reporter): Depends on understanding GooseMetrics shape (look at existing usage in goose.rs/reporting.rs)
@@ -231,20 +231,20 @@
 - **Phase 6** (Config Model): Depends on Phase 2 (new types need proper errors)
 - **Phase 7** (Protocols): Depends on Phase 6 (model changes)
 - **Phase 8** (Tests): Can run in parallel with all other phases
-- **Phase 9** (Spec Alignment): Final phase — only after all other changes are validated
+- **Phase 9** (Spec Alignment): Final phase - only after all other changes are validated
 
 ### Recommended Priority Order
 
-1. **P0 — Phase 1 (T101-T103)**: Implement or remove no-op modules. This is a credibility blocker.
-2. **P0 — Phase 3 (T301-T306 or T310-T314)**: Fix misleading CLI flags. Users should not see flags that don't work.
-3. **P1 — Phase 2 (T201-T205)**: Migrate to `PummelError`. Touches every module, repays debugging debt.
-4. **P1 — Phase 4 (T401-T402)**: Add CLI reporter. Users need terminal output from every test run.
-5. **P1 — Phase 5 (T501-T505)**: Security hardening. Always time-sensitive.
-6. **P1 — Phase 6 (T601-T607)**: Config model completeness. Ensures Taurus compatibility.
-7. **P2 — Phase 8 (T801-T809)**: Test coverage. Prevent regression.
-8. **P2 — Phase 7 (T701-T705)**: Protocol stubs. Low urgency since these are new features.
-9. **P2 — Phase 9 (T901-T903)**: Spec alignment. Important for maintainers but not runtime.
-10. **P3 — Phase 10 (T1001)**: Additional HTTP methods. Quick win, low effort.
+1. **P0 - Phase 1 (T101-T103)**: Implement or remove no-op modules. This is a credibility blocker.
+2. **P0 - Phase 3 (T301-T306 or T310-T314)**: Fix misleading CLI flags. Users should not see flags that don't work.
+3. **P1 - Phase 2 (T201-T205)**: Migrate to `PummelError`. Touches every module, repays debugging debt.
+4. **P1 - Phase 4 (T401-T402)**: Add CLI reporter. Users need terminal output from every test run.
+5. **P1 - Phase 5 (T501-T505)**: Security hardening. Always time-sensitive.
+6. **P1 - Phase 6 (T601-T607)**: Config model completeness. Ensures Taurus compatibility.
+7. **P2 - Phase 8 (T801-T809)**: Test coverage. Prevent regression.
+8. **P2 - Phase 7 (T701-T705)**: Protocol stubs. Low urgency since these are new features.
+9. **P2 - Phase 9 (T901-T903)**: Spec alignment. Important for maintainers but not runtime.
+10. **P3 - Phase 10 (T1001)**: Additional HTTP methods. Quick win, low effort.
 
 ## Parallel Opportunities
 

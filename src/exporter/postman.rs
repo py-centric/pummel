@@ -9,6 +9,7 @@ pub struct PostmanExportCollection {
     pub item: Vec<PostmanExportItem>,
 }
 
+/// Postman Collection v2.1 `info` metadata block.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PostmanExportInfo {
     #[serde(rename = "_postman_id")]
@@ -18,6 +19,7 @@ pub struct PostmanExportInfo {
     pub description: Option<String>,
 }
 
+/// Postman collection item representing either a folder or request node.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PostmanExportItem {
     pub name: String,
@@ -29,6 +31,7 @@ pub struct PostmanExportItem {
     pub event: Option<Vec<PostmanExportEvent>>,
 }
 
+/// Exported Postman HTTP request definition.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PostmanExportRequest {
     pub method: String,
@@ -38,11 +41,13 @@ pub struct PostmanExportRequest {
     pub url: PostmanExportUrl,
 }
 
+/// Exported Postman URL wrapper.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PostmanExportUrl {
     pub raw: String,
 }
 
+/// Exported Postman HTTP header entry.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PostmanExportHeader {
     pub key: String,
@@ -51,6 +56,7 @@ pub struct PostmanExportHeader {
     pub header_type: String,
 }
 
+/// Exported Postman request body payload.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PostmanExportBody {
     pub mode: String,
@@ -59,12 +65,14 @@ pub struct PostmanExportBody {
     pub options: Option<serde_json::Value>,
 }
 
+/// Exported Postman test or pre-request script hook.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PostmanExportEvent {
     pub listen: String,
     pub script: PostmanExportScript,
 }
 
+/// Inline Postman script body attached to an event hook.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PostmanExportScript {
     #[serde(rename = "type")]
@@ -301,6 +309,7 @@ mod tests {
             reporting: Vec::new(),
             services: Vec::new(),
             api: None,
+            cordon: None,
         };
 
         let json = export_postman(&config);
@@ -350,6 +359,7 @@ mod tests {
             reporting: Vec::new(),
             services: Vec::new(),
             api: None,
+            cordon: None,
         };
 
         let json = export_postman(&config);

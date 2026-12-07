@@ -1,4 +1,4 @@
-# Response assertions — mock server verifies these
+# Response assertions - mock server verifies these
 execution:
   - concurrency: 2
     ramp-up: 1s

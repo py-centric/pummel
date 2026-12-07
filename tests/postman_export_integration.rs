@@ -79,6 +79,7 @@ async fn test_export_postman_and_bidirectional_roundtrip() {
         reporting: Vec::new(),
         services: Vec::new(),
         api: None,
+        cordon: None,
     };
 
     // 1. Export to Postman Collection v2.1 JSON

@@ -360,6 +360,7 @@ mod tests {
             reporting: vec![],
             services: vec![],
             api: None,
+            cordon: None,
         })
         .await
         .expect("Failed to start mock server");

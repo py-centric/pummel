@@ -1,4 +1,4 @@
-# Shorthand TOML format — ultra-concise
+# Shorthand TOML format - ultra-concise
 [execution]
 concurrency = 3
 ramp-up = "2s"
