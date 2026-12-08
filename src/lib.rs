@@ -14,5 +14,7 @@ pub mod models;
 pub mod normalizer;
 /// YAML, JSON, and TOML configuration parsers.
 pub mod parser;
+/// Multi-project load-test workspace and tenant switcher storage.
+pub mod projects;
 /// Scenario AST-to-runner translator.
 pub mod translator;

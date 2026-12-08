@@ -1,5 +1,7 @@
 /// Multi-user collaborative workspace session handlers.
 pub mod sessions;
+/// Standalone Studio Web UI and multi-project workspace (`/api/projects`) handlers.
+pub mod studio;
 
 use crate::engine::PummelError;
 use crate::engine::anomaly::{
@@ -20,6 +22,7 @@ use crate::engine::webhooks::{
     WebhookProvider, dispatch_webhook, select_matching_webhooks, validate_webhook_url,
 };
 use crate::models::config::Configuration;
+use crate::projects::{ProjectStore, default_projects_path};
 use axum::{
     Json, Router,
     extract::{Path, Query, State},
@@ -38,6 +41,7 @@ use uuid::Uuid;
 #[derive(Clone)]
 pub struct ControlPlaneState {
     pub store: Arc<PummelStore>,
+    pub projects: Arc<ProjectStore>,
     pub cluster: Arc<RwLock<ClusterCoordinator>>,
     pub metrics: Arc<RwLock<RealTimeMetrics>>,
     pub telemetry_history: Arc<RwLock<Vec<TelemetrySample>>>,
@@ -49,11 +53,23 @@ pub struct ControlPlaneState {
 }
 
 impl ControlPlaneState {
-    /// Creates a new `ControlPlaneState` backed by the provided `PummelStore`.
+    /// Creates a new `ControlPlaneState` backed by the provided `PummelStore` and default `ProjectStore`.
     #[must_use]
     pub fn new(store: PummelStore) -> Self {
+        let projects = ProjectStore::open(default_projects_path()).unwrap_or_else(|_| {
+            let fallback =
+                std::env::temp_dir().join(format!("pummel-projects-{}.json", Uuid::new_v4()));
+            ProjectStore::open(&fallback).expect("failed to initialize fallback project store")
+        });
+        Self::with_projects(store, projects)
+    }
+
+    /// Creates a new `ControlPlaneState` with an explicit `ProjectStore`.
+    #[must_use]
+    pub fn with_projects(store: PummelStore, projects: ProjectStore) -> Self {
         Self {
             store: Arc::new(store),
+            projects: Arc::new(projects),
             cluster: Arc::new(RwLock::new(ClusterCoordinator::default())),
             metrics: Arc::new(RwLock::new(RealTimeMetrics::default())),
             telemetry_history: Arc::new(RwLock::new(Vec::new())),
@@ -242,6 +258,7 @@ pub fn build_router(state: ControlPlaneState) -> Router {
         .route("/api/v1/compliance", post(compliance_handler))
         .route("/api/v1/pipelines/status", get(pipeline_status_handler))
         .merge(sessions::routes())
+        .merge(studio::routes())
         .with_state(state)
 }
 
@@ -285,6 +302,12 @@ async fn openapi_handler() -> impl IntoResponse {
             "description": "Localhost-only (127.0.0.1) Control Plane API for Pummel load engine, distributed workers, schedules, webhooks, and GPUI."
         },
         "paths": {
+            "/": { "get": { "summary": "Standalone Pummel Studio Web UI" } },
+            "/api/projects": { "get": { "summary": "List multi-project workspaces" }, "post": { "summary": "Create project workspace" } },
+            "/api/projects/{slug}": { "get": { "summary": "Get project workspace" }, "put": { "summary": "Update project workspace" }, "delete": { "summary": "Delete project workspace" } },
+            "/api/projects/{slug}/select": { "post": { "summary": "Switch active project workspace" } },
+            "/api/projects/{slug}/scenarios": { "get": { "summary": "List project scenarios" }, "post": { "summary": "Create or update project scenario" } },
+            "/api/projects/{slug}/runs": { "get": { "summary": "List project run history" }, "post": { "summary": "Record project run" } },
             "/api/v1/health": { "get": { "summary": "Control Plane health check" } },
             "/api/v1/metrics": { "get": { "summary": "Live real-time metrics snapshot" } },
             "/api/v1/runs/validate": { "post": { "summary": "Dry-run validate YAML scenario" } },
