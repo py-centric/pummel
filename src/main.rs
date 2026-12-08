@@ -37,17 +37,43 @@ enum Subcommands {
         #[arg(long = "project", value_name = "DIR")]
         projects: Vec<String>,
     },
+    /// Start the standalone Pummel Studio Web UI and multi-project API on 127.0.0.1
+    Studio {
+        /// Preferred loopback port (falls back to next available port if busy)
+        #[arg(long, short = 'p', default_value_t = pummel::control_plane::studio::DEFAULT_STUDIO_PORT)]
+        port: u16,
+
+        /// Optional SQLite database path (defaults to ~/.local/share/pummel/pummel.db)
+        #[arg(long)]
+        db: Option<String>,
+
+        /// Optional projects.json path (defaults to ~/.local/share/pummel/projects.json)
+        #[arg(long = "projects-file")]
+        projects_file: Option<String>,
+
+        /// Pre-register one or more project root directories (repeatable)
+        #[arg(long = "project", value_name = "DIR")]
+        projects: Vec<String>,
+
+        /// Do not auto-open the Studio URL in the system browser
+        #[arg(long = "no-open")]
+        no_open: bool,
+    },
 }
 
 #[derive(Parser, Debug)]
-#[command(author, version, about, subcommand_negates_reqs = true)]
+#[command(author, version, about)]
 struct Args {
     #[command(subcommand)]
     subcommand: Option<Subcommands>,
 
-    /// Path to the configuration file (.yaml, .json, .toml)
-    #[arg(index = 1, required = true)]
+    /// Path to the configuration file (.yaml, .json, .toml). Omit to launch Pummel Studio.
+    #[arg(index = 1)]
     config: Option<String>,
+
+    /// Do not auto-open the browser when launching Pummel Studio with no arguments
+    #[arg(long = "no-open")]
+    no_open: bool,
 
     /// Validate the configuration and dependencies without executing the test
     #[arg(long, short = 'd')]
@@ -405,10 +431,28 @@ pub(crate) async fn run_app(args: Args) -> Result<(), PummelError> {
             pummel::control_plane::serve(port, state).await?;
             return Ok(());
         }
+        Some(Subcommands::Studio {
+            port,
+            db,
+            projects_file,
+            projects,
+            no_open,
+        }) => {
+            return launch_studio(port, db, projects_file, projects, no_open).await;
+        }
         None => {}
     }
 
-    let config_path = args.config.as_deref().unwrap();
+    let Some(config_path) = args.config.as_deref() else {
+        return launch_studio(
+            pummel::control_plane::studio::DEFAULT_STUDIO_PORT,
+            None,
+            None,
+            Vec::new(),
+            args.no_open,
+        )
+        .await;
+    };
 
     // Handle --import flag
     if let Some(ref format) = args.import_format {
@@ -537,9 +581,68 @@ pub(crate) async fn run_app(args: Args) -> Result<(), PummelError> {
     Ok(())
 }
 
+async fn launch_studio(
+    port: u16,
+    db: Option<String>,
+    projects_file: Option<String>,
+    projects: Vec<String>,
+    no_open: bool,
+) -> Result<(), PummelError> {
+    let db_path = db
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(engine::storage::PummelStore::default_db_path);
+    let store = engine::storage::PummelStore::open(&db_path)?;
+    for dir in projects {
+        match engine::projects::ProjectEntry::from_directory(&dir, None) {
+            Ok(entry) => {
+                let _ = store.upsert_json("projects", &entry.id, &entry);
+                tracing::info!("Registered project '{}' at {}", entry.name, entry.root_path);
+            }
+            Err(e) => {
+                tracing::warn!("Skipping invalid --project '{}': {}", dir, e);
+            }
+        }
+    }
+    let projects_path = projects_file
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(pummel::projects::default_projects_path);
+    let project_store = pummel::projects::ProjectStore::open(&projects_path)?;
+    let state = pummel::control_plane::ControlPlaneState::with_projects(store, project_store);
+    pummel::control_plane::studio::serve_studio(port, state, no_open).await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_args_parsing_no_args_defaults_to_studio() {
+        let args = Args::try_parse_from(["pummel"]).expect("No-arg invocation should parse");
+        assert!(args.subcommand.is_none());
+        assert!(args.config.is_none());
+        assert!(!args.no_open);
+
+        let args_no_open =
+            Args::try_parse_from(["pummel", "--no-open"]).expect("--no-open should parse");
+        assert!(args_no_open.config.is_none());
+        assert!(args_no_open.no_open);
+    }
+
+    #[test]
+    fn test_args_parsing_studio_subcommand() {
+        let args = Args::try_parse_from(["pummel", "studio", "--port", "8095", "--no-open"])
+            .expect("studio subcommand should parse");
+        assert_eq!(
+            args.subcommand,
+            Some(Subcommands::Studio {
+                port: 8095,
+                db: None,
+                projects_file: None,
+                projects: Vec::new(),
+                no_open: true,
+            })
+        );
+    }
 
     #[test]
     fn test_args_parsing_defaults() {
@@ -573,8 +676,8 @@ mod tests {
     }
 
     #[test]
-    fn test_args_parsing_missing_config_fails() {
-        let res = Args::try_parse_from(["pummel"]);
+    fn test_args_parsing_unknown_flag_fails() {
+        let res = Args::try_parse_from(["pummel", "--nonexistent-flag"]);
         assert!(res.is_err());
     }
 

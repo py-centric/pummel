@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pummel Studio - Multi-Project Load Testing</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #171a23;
+      --surface-2: #1f2430;
+      --border: #2c3344;
+      --text: #e6ebf5;
+      --muted: #98a2b3;
+      --accent: #7c5cff;
+      --accent-hover: #9074ff;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .tenant-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .tenant-bar label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    select, input, textarea, button {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+    }
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .btn-danger {
+      border-color: #5c262a;
+      color: #fca5a5;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: #3f181c;
+      border-color: var(--err);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+    main {
+      flex: 1;
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 16px;
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    @media (max-width: 920px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+    .scenario-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .scenario-item {
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-2);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .scenario-item.active {
+      border-color: var(--accent);
+      background: #221d38;
+    }
+    .scenario-name { font-weight: 600; font-size: 13px; }
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .grow { flex: 1; min-width: 180px; }
+    textarea.yaml-editor {
+      width: 100%;
+      min-height: 230px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 9px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .badge-completed { background: #143622; color: #86efac; }
+    .badge-failed { background: #3b171b; color: #fca5a5; }
+    .badge-aborted { background: #3a2b12; color: #fcd34d; }
+    .badge-running { background: #1e2948; color: #93c5fd; }
+    .banner {
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      display: none;
+    }
+    .banner.show { display: block; }
+    .banner.ok { background: #132f1e; border: 1px solid #22543d; color: #bbf7d0; }
+    .banner.err { background: #351519; border: 1px solid #7f1d1d; color: #fecaca; }
+    dialog {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      width: min(440px, 92vw);
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .field label { font-size: 12px; color: var(--muted); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 10px 20px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    footer a { color: #b7a4ff; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-badge">PUMMEL</span>
+      <span>Studio</span>
+    </div>
+    <div class="tenant-bar">
+      <label for="project-switcher">Workspace</label>
+      <select id="project-switcher" aria-label="Select project workspace"></select>
+      <button id="btn-new-project" class="btn-primary" type="button">+ New Project</button>
+      <button id="btn-delete-project" class="btn-danger" type="button">Delete</button>
+      <span class="status-pill" id="health-pill"><span class="dot"></span><span>Loopback Ready</span></span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Project Scenarios</h2>
+        <button id="btn-new-scenario" type="button">+ New</button>
+      </div>
+      <div id="project-meta" class="muted"></div>
+      <div id="scenario-list" class="scenario-list"></div>
+    </section>
+
+    <section class="stack">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Scenario Editor</h2>
+          <div class="row">
+            <button id="btn-validate" type="button">Validate YAML</button>
+            <button id="btn-record-run" type="button">Validate &amp; Record Run</button>
+            <button id="btn-save-scenario" class="btn-primary" type="button">Save Scenario</button>
+            <button id="btn-delete-scenario" class="btn-danger" type="button">Delete</button>
+          </div>
+        </div>
+        <div class="row">
+          <input id="scenario-name" class="grow" placeholder="Scenario name" />
+          <input id="scenario-desc" class="grow" placeholder="Description (optional)" />
+        </div>
+        <textarea id="scenario-yaml" class="yaml-editor" spellcheck="false"></textarea>
+        <div id="status-banner" class="banner"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Run History</h2>
+          <span id="run-count" class="muted">0 runs</span>
+        </div>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Started</th>
+                <th>Scenario</th>
+                <th>Status</th>
+                <th>Reqs</th>
+                <th>Fails</th>
+                <th>Avg / P95 / P99 (ms)</th>
+                <th>Notes</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="runs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Pummel Local Studio (127.0.0.1 loopback only)</span>
+    <span>
+      <a href="/api/projects" target="_blank" rel="noopener">/api/projects</a> |
+      <a href="/openapi.json" target="_blank" rel="noopener">/openapi.json</a> |
+      <a href="/api/v1/health" target="_blank" rel="noopener">/api/v1/health</a>
+    </span>
+  </footer>
+
+  <dialog id="new-project-dialog">
+    <form method="dialog" id="new-project-form">
+      <h3 style="margin-top: 0;">Create Project Workspace</h3>
+      <div class="field">
+        <label for="np-name">Project Name</label>
+        <input id="np-name" required placeholder="e.g. Payments API" />
+      </div>
+      <div class="field">
+        <label for="np-slug">Slug (optional)</label>
+        <input id="np-slug" placeholder="auto-generated from name" />
+      </div>
+      <div class="field">
+        <label for="np-desc">Description</label>
+        <input id="np-desc" placeholder="Load-test suite description" />
+      </div>
+      <div class="field">
+        <label for="np-root">Local Repo Path (optional)</label>
+        <input id="np-root" placeholder="/path/to/repo" />
+      </div>
+      <div class="row" style="justify-content: flex-end; margin-top: 14px;">
+        <button id="np-cancel" type="button">Cancel</button>
+        <button class="btn-primary" type="submit">Create Workspace</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const state = {
+      activeSlug: 'default',
+      projects: [],
+      selectedScenarioId: null,
+    };
+
+    const els = {
+      switcher: document.getElementById('project-switcher'),
+      btnNewProject: document.getElementById('btn-new-project'),
+      btnDeleteProject: document.getElementById('btn-delete-project'),
+      projectMeta: document.getElementById('project-meta'),
+      scenarioList: document.getElementById('scenario-list'),
+      btnNewScenario: document.getElementById('btn-new-scenario'),
+      scenarioName: document.getElementById('scenario-name'),
+      scenarioDesc: document.getElementById('scenario-desc'),
+      scenarioYaml: document.getElementById('scenario-yaml'),
+      btnValidate: document.getElementById('btn-validate'),
+      btnRecordRun: document.getElementById('btn-record-run'),
+      btnSaveScenario: document.getElementById('btn-save-scenario'),
+      btnDeleteScenario: document.getElementById('btn-delete-scenario'),
+      statusBanner: document.getElementById('status-banner'),
+      runCount: document.getElementById('run-count'),
+      runsTbody: document.getElementById('runs-tbody'),
+      dialog: document.getElementById('new-project-dialog'),
+      form: document.getElementById('new-project-form'),
+      npName: document.getElementById('np-name'),
+      npSlug: document.getElementById('np-slug'),
+      npDesc: document.getElementById('np-desc'),
+      npRoot: document.getElementById('np-root'),
+      npCancel: document.getElementById('np-cancel'),
+    };
+
+    function showBanner(kind, message) {
+      els.statusBanner.className = 'banner show ' + kind;
+      els.statusBanner.textContent = message;
+    }
+
+    function clearBanner() {
+      els.statusBanner.className = 'banner';
+      els.statusBanner.textContent = '';
+    }
+
+    function currentProject() {
+      return state.projects.find((p) => p.slug === state.activeSlug) || state.projects[0];
+    }
+
+    async function api(path, options) {
+      const res = await fetch(path, Object.assign({
+        headers: { 'Content-Type': 'application/json' },
+      }, options || {}));
+      if (res.status === 204) return null;
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(body.error || ('Request failed: ' + res.status));
+      }
+      return body;
+    }
+
+    async function refreshProjects(preserveScenarioId) {
+      const data = await api('/api/projects');
+      state.activeSlug = data.active_slug;
+      state.projects = data.projects;
+      const proj = currentProject();
+      if (preserveScenarioId && proj && proj.scenarios.some((s) => s.id === preserveScenarioId)) {
+        state.selectedScenarioId = preserveScenarioId;
+      } else if (proj && proj.scenarios.length > 0) {
+        state.selectedScenarioId = proj.scenarios[0].id;
+      } else {
+        state.selectedScenarioId = null;
+      }
+      render();
+    }
+
+    function render() {
+      els.switcher.innerHTML = '';
+      for (const proj of state.projects) {
+        const opt = document.createElement('option');
+        opt.value = proj.slug;
+        opt.textContent = proj.name + ' (' + proj.scenarios.length + ' scenarios, ' + proj.runs.length + ' runs)';
+        if (proj.slug === state.activeSlug) opt.selected = true;
+        els.switcher.appendChild(opt);
+      }
+      els.btnDeleteProject.disabled = state.projects.length <= 1;
+
+      const proj = currentProject();
+      if (!proj) return;
+
+      const metaParts = ['slug: ' + proj.slug];
+      if (proj.description) metaParts.push(proj.description);
+      if (proj.root_path) metaParts.push('path: ' + proj.root_path);
+      els.projectMeta.textContent = metaParts.join(' | ');
+
+      els.scenarioList.innerHTML = '';
+      if (proj.scenarios.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'muted';
+        empty.textContent = 'No scenarios yet. Click + New to create one.';
+        els.scenarioList.appendChild(empty);
+      } else {
+        for (const scen of proj.scenarios) {
+          const item = document.createElement('div');
+          item.className = 'scenario-item' + (scen.id === state.selectedScenarioId ? ' active' : '');
+          const left = document.createElement('div');
+          const title = document.createElement('div');
+          title.className = 'scenario-name';
+          title.textContent = scen.name;
+          const desc = document.createElement('div');
+          desc.className = 'muted';
+          desc.textContent = scen.description || scen.id;
+          left.appendChild(title);
+          left.appendChild(desc);
+          item.appendChild(left);
+          item.addEventListener('click', () => {
+            state.selectedScenarioId = scen.id;
+            clearBanner();
+            render();
+          });
+          els.scenarioList.appendChild(item);
+        }
+      }
+
+      const activeScen = proj.scenarios.find((s) => s.id === state.selectedScenarioId);
+      if (activeScen) {
+        els.scenarioName.value = activeScen.name;
+        els.scenarioDesc.value = activeScen.description || '';
+        els.scenarioYaml.value = activeScen.yaml;
+        els.btnDeleteScenario.disabled = false;
+      } else {
+        els.scenarioName.value = '';
+        els.scenarioDesc.value = '';
+        els.scenarioYaml.value = 'execution:\n  - concurrency: 5\n    ramp-up: 5s\n    hold-for: 10s\n    scenario: smoke\nscenarios:\n  smoke:\n    requests:\n      - http://127.0.0.1:8090/api/v1/health\n';
+        els.btnDeleteScenario.disabled = true;
+      }
+
+      els.runCount.textContent = proj.runs.length + (proj.runs.length === 1 ? ' run' : ' runs');
+      els.runsTbody.innerHTML = '';
+      if (proj.runs.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 8;
+        td.className = 'muted';
+        td.textContent = 'No runs recorded for this project yet.';
+        tr.appendChild(td);
+        els.runsTbody.appendChild(tr);
+      } else {
+        for (const run of proj.runs) {
+          const tr = document.createElement('tr');
+          const cells = [
+            new Date(run.started_at).toLocaleString(),
+            run.scenario_name,
+            null,
+            String(run.total_requests),
+            String(run.total_failures),
+            run.avg_ms.toFixed(1) + ' / ' + run.p95_ms.toFixed(1) + ' / ' + run.p99_ms.toFixed(1),
+            run.notes || '-',
+          ];
+          cells.forEach((val, idx) => {
+            const td = document.createElement('td');
+            if (idx === 2) {
+              const badge = document.createElement('span');
+              badge.className = 'badge badge-' + (run.status || 'completed');
+              badge.textContent = run.status || 'completed';
+              td.appendChild(badge);
+            } else {
+              td.textContent = val;
+            }
+            tr.appendChild(td);
+          });
+          const actionTd = document.createElement('td');
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.textContent = 'x';
+          delBtn.title = 'Delete run';
+          delBtn.addEventListener('click', async () => {
+            await api('/api/projects/' + encodeURIComponent(proj.slug) + '/runs/' + encodeURIComponent(run.id), {
+              method: 'DELETE',
+            });
+            await refreshProjects(state.selectedScenarioId);
+          });
+          actionTd.appendChild(delBtn);
+          tr.appendChild(actionTd);
+          els.runsTbody.appendChild(tr);
+        }
+      }
+    }
+
+    els.switcher.addEventListener('change', async () => {
+      try {
+        clearBanner();
+        const slug = els.switcher.value;
+        await api('/api/projects/' + encodeURIComponent(slug) + '/select', { method: 'POST' });
+        await refreshProjects(null);
+      } catch (err) {
+        showBanner('err', err.message);
+      }
+    });
+
+    els.btnNewProject.addEventListener('click', () => {
+      els.npName.value = '';
+      els.npSlug.value = '';
+      els.npDesc.value = '';
+      els.npRoot.value = '';
+      els.dialog.showModal();
+    });
+
+    els.npCancel.addEventListener('click', () => els.dialog.close());
+
+    els.form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const created = await api('/api/projects', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: els.npName.value,
+            slug: els.npSlug.value || null,
+            description: els.npDesc.value,
+            root_path: els.npRoot.value || null,
+            tags: [],
+          }),
+        });
+        await api('/api/projects/' + encodeURIComponent(created.slug) + '/select', { method: 'POST' });
+        els.dialog.close();
+        await refreshProjects(null);
+        showBanner('ok', 'Created and switched to workspace "' + created.name + '" (' + created.slug + ').');
+      } catch (err) {
+        showBanner('err', err.message);
+      }
+    });
+
+    els.btnDeleteProject.addEventListener('click', async () => {
+      const proj = currentProject();
+      if (!proj) return;
+      try {
+        await api('/api/projects/' + encodeURIComponent(proj.slug), { method: 'DELETE' });
+        await refreshProjects(null);
+        showBanner('ok', 'Deleted workspace "' + proj.name + '".');
+      } catch (err) {
+        showBanner('err', err.message);
+      }
+    });
+
+    els.btnNewScenario.addEventListener('click', () => {
+      state.selectedScenarioId = null;
+      clearBanner();
+      render();
+      els.scenarioName.focus();
+    });
+
+    els.btnSaveScenario.addEventListener('click', async () => {
+      const proj = currentProject();
+      if (!proj) return;
+      try {
+        const saved = await api('/api/projects/' + encodeURIComponent(proj.slug) + '/scenarios', {
+          method: 'POST',
+          body: JSON.stringify({
+            id: state.selectedScenarioId,
+            name: els.scenarioName.value,
+            description: els.scenarioDesc.value,
+            yaml: els.scenarioYaml.value,
+          }),
+        });
+        await refreshProjects(saved.id);
+        showBanner('ok', 'Saved scenario "' + saved.name + '".');
+      } catch (err) {
+        showBanner('err', err.message);
+      }
+    });
+
+    els.btnDeleteScenario.addEventListener('click', async () => {
+      const proj = currentProject();
+      if (!proj || !state.selectedScenarioId) return;
+      try {
+        await api('/api/projects/' + encodeURIComponent(proj.slug) + '/scenarios/' + encodeURIComponent(state.selectedScenarioId), {
+          method: 'DELETE',
+        });
+        await refreshProjects(null);
+        showBanner('ok', 'Deleted scenario.');
+      } catch (err) {
+        showBanner('err', err.message);
+      }
+    });
+
+    els.btnValidate.addEventListener('click', async () => {
+      try {
+        const res = await api('/api/v1/runs/validate', {
+          method: 'POST',
+          body: JSON.stringify({ yaml: els.scenarioYaml.value }),
+        });
+        if (res.valid) {
+          showBanner('ok', 'Scenario YAML is valid and ready for execution.');
+        } else {
+          showBanner('err', 'Validation errors: ' + (res.errors || []).join('; '));
+        }
+      } catch (err) {
+        showBanner('err', err.message);
+      }
+    });
+
+    els.btnRecordRun.addEventListener('click', async () => {
+      const proj = currentProject();
+      if (!proj) return;
+      try {
+        const val = await api('/api/v1/runs/validate', {
+          method: 'POST',
+          body: JSON.stringify({ yaml: els.scenarioYaml.value }),
+        });
+        const status = val.valid ? 'completed' : 'failed';
+        const notes = val.valid ? 'Dry-run validation passed' : (val.errors || []).join('; ');
+        await api('/api/projects/' + encodeURIComponent(proj.slug) + '/runs', {
+          method: 'POST',
+          body: JSON.stringify({
+            scenario_id: state.selectedScenarioId,
+            scenario_name: els.scenarioName.value || 'Untitled Scenario',
+            status: status,
+            duration_sec: 1,
+            total_requests: val.valid ? 1 : 0,
+            total_failures: val.valid ? 0 : 1,
+            avg_ms: 0.0,
+            p95_ms: 0.0,
+            p99_ms: 0.0,
+            notes: notes,
+          }),
+        });
+        await refreshProjects(state.selectedScenarioId);
+        showBanner(val.valid ? 'ok' : 'err', val.valid ? 'Validation passed and run recorded.' : 'Validation failed and recorded: ' + notes);
+      } catch (err) {
+        showBanner('err', err.message);
+      }
+    });
+
+    refreshProjects(null).catch((err) => showBanner('err', err.message));
+  </script>
+</body>
+</html>
