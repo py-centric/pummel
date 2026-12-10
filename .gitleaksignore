@@ -1,0 +1,6 @@
+# gitleaks ignore rules for verified test fixtures
+# These are intentionally placed test vectors in test code
+# Generated fingerprints from gitleaks detect --report-format json
+
+# Web UI localStorage key - verified non-secret test fixture
+f28b39b8a7a884fb0097a02f448c392ef6d84898:web/src/engine/lostAndFound.ts:generic-api-key:59
