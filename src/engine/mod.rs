@@ -24,7 +24,7 @@ pub(crate) mod macros;
 /// Mock HTTP/gRPC stubbing server.
 #[cfg(feature = "grpc")]
 pub mod mock;
-pub(crate) mod pacing;
+pub mod pacing;
 /// Multi-project workspace discovery and templates.
 pub mod projects;
 #[cfg(feature = "grpc")]
