@@ -4487,15 +4487,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "pc_gpui_kit"
-version = "0.3.0"
-source = "git+https://github.com/py-centric/pc_gpui_kit?rev=5de9edd4c99494ea4df957c7ae83264aacdc81b0#5de9edd4c99494ea4df957c7ae83264aacdc81b0"
-dependencies = [
- "gpui",
- "serde",
-]
-
-[[package]]
 name = "percent-encoding"
 version = "2.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4876,7 +4867,6 @@ dependencies = [
  "chrono",
  "gpui",
  "gpui_platform",
- "pc_gpui_kit",
  "pummel",
  "serde",
  "serde_json",

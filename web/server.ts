@@ -4,13 +4,8 @@ import fs from 'fs';
 import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { GoogleGenAI, Type } from '@google/genai';
-import {
-  parseDataUrlBase64,
-  validateGeminiMatchCandidates,
-  type FoundItem,
-  type MissingReport,
-} from './src/engine/lostAndFound';
+import type { FoundItem, MissingReport } from './src/engine/lostAndFound';
+import { runOllamaMatchAnalysis } from './src/engine/pycentric_ai_core';
 import {
   mapGitHubWorkflowRuns,
   mapGitLabPipelines,
@@ -166,15 +161,6 @@ async function startServer() {
 
   app.post('/api/facilities/match', async (req, res) => {
     try {
-      const apiKey = process.env.PUMMEL_API_URL;
-      if (!apiKey || apiKey === 'MY_PUMMEL_API_URL') {
-        res.status(503).json({
-          error:
-            'PUMMEL_API_URL is not configured. Check your API key in the Settings > Secrets panel to run Gemini match analysis.',
-        });
-        return;
-      }
-
       const body = req.body as {
         foundItems?: FoundItem[];
         missingReports?: MissingReport[];
@@ -194,139 +180,20 @@ async function startServer() {
         return;
       }
 
-      const ai = new GoogleGenAI({
-        apiKey,
-        httpOptions: {
-          headers: {
-            'User-Agent': 'aistudio-build',
-          },
-        },
-      });
-
-      const foundSummaryText = foundItems
-        .map(
-          (f) =>
-            `- [FOUND id="${f.id}"] Title: "${f.title}" | Category: ${f.category} | Location: ${f.locationFound} | Description: ${f.description} | Logged: ${f.foundAtIso}`
-        )
-        .join('\n');
-
-      const missingSummaryText = missingReports
-        .map(
-          (m) =>
-            `- [MISSING id="${m.id}"] Item: "${m.itemName}" | Category: ${m.category} | Reporter (${m.reporterType}): ${m.reporterName} | Last Seen: ${m.lastSeenLocation} | Description: ${m.description} | Lost: ${m.lostAtIso}`
-        )
-        .join('\n');
-
-      const parts: Array<
-        | { text: string }
-        | { inlineData: { mimeType: string; data: string } }
-      > = [
-        {
-          text: [
-            'Analyze the following campus/school Facilities Found Items and Missing Item Reports.',
-            'Compare text descriptions, locations, categories, distinctive markings, and any attached photos.',
-            'Return plausible match candidates ordered by confidencePct (0-100). Only return pairs with genuine similarity (confidencePct >= 35).',
-            '',
-            'OPEN FOUND ITEMS:',
-            foundSummaryText,
-            '',
-            'ACTIVE MISSING REPORTS:',
-            missingSummaryText,
-          ].join('\n'),
-        },
-      ];
-
-      // Attach up to 8 bounded inline image parts so multimodal photo comparison works seamlessly
-      let attachedPhotos = 0;
-      for (const f of foundItems) {
-        if (attachedPhotos >= 8) break;
-        const parsed = parseDataUrlBase64(f.photoDataUrl);
-        if (parsed) {
-          parts.push({ text: `Photo for FOUND item id="${f.id}" (${f.title}):` });
-          parts.push({ inlineData: { mimeType: parsed.mimeType, data: parsed.data } });
-          attachedPhotos += 1;
-        }
-      }
-      for (const m of missingReports) {
-        if (attachedPhotos >= 8) break;
-        const parsed = parseDataUrlBase64(m.photoDataUrl);
-        if (parsed) {
-          parts.push({ text: `Reference photo for MISSING report id="${m.id}" (${m.itemName}):` });
-          parts.push({ inlineData: { mimeType: parsed.mimeType, data: parsed.data } });
-          attachedPhotos += 1;
-        }
-      }
-
-      const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
-        contents: { parts },
-        config: {
-          systemInstruction:
-            'You are a careful school and campus Facilities Lost-and-Found coordinator assistant. Match found items to student/parent missing item reports accurately using only the provided IDs, descriptions, locations, and photos. Never invent IDs.',
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                foundItemId: {
-                  type: Type.STRING,
-                  description: 'Exact id of the matching Found Item.',
-                },
-                missingReportId: {
-                  type: Type.STRING,
-                  description: 'Exact id of the matching Missing Report.',
-                },
-                confidencePct: {
-                  type: Type.INTEGER,
-                  description: 'Match confidence percentage from 0 to 100.',
-                },
-                reason: {
-                  type: Type.STRING,
-                  description: 'Concise explanation of why these two records match.',
-                },
-                visualEvidence: {
-                  type: Type.STRING,
-                  description: 'Key visual or descriptive clues connecting the items.',
-                },
-              },
-            },
-          },
-        },
-      });
-
-      const rawText = (response.text ?? '[]').trim();
-      let parsedCandidates: unknown = [];
-      try {
-        parsedCandidates = JSON.parse(rawText);
-      } catch {
-        res.status(502).json({
-          error: 'Gemini returned malformed JSON during match analysis. Please try again.',
-        });
-        return;
-      }
-
-      const validFoundIds = new Set(foundItems.map((f) => f.id));
-      const validMissingIds = new Set(missingReports.map((m) => m.id));
-      const analyzedAtIso = new Date().toISOString();
-      const matches = validateGeminiMatchCandidates(
-        parsedCandidates,
-        validFoundIds,
-        validMissingIds,
-        analyzedAtIso
-      );
+      const result = await runOllamaMatchAnalysis({ foundItems, missingReports });
 
       res.json({
-        matches,
-        analyzedAtIso,
-        model: 'gemini-4-hydrogen',
+        matches: result.matches,
+        analyzedAtIso: result.analyzedAtIso,
+        model: result.model,
+        offline: result.offline,
       });
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Unexpected error calling Gemini API.';
-      console.error('[facilities/match] Gemini error:', message);
+        err instanceof Error ? err.message : 'Unexpected error during match analysis.';
+      console.error('[facilities/match] match analysis error:', message);
       res.status(500).json({
-        error: `Gemini match analysis failed: ${message}`,
+        error: `Match analysis failed: ${message}`,
       });
     }
   });

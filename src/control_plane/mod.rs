@@ -26,8 +26,9 @@ use crate::projects::{ProjectStore, default_projects_path};
 use axum::{
     Json, Router,
     extract::{Path, Query, State},
-    http::StatusCode,
-    response::IntoResponse,
+    http::{StatusCode, header},
+    middleware,
+    response::{IntoResponse, Response},
     routing::{delete, get, post},
 };
 use chrono::{DateTime, Utc};
@@ -35,6 +36,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::sync::{Arc, RwLock};
+use tokio::sync::broadcast;
 use uuid::Uuid;
 
 /// Shared Axum router state for the Pummel control plane server.
@@ -50,6 +52,7 @@ pub struct ControlPlaneState {
     pub abort_tx: Arc<RwLock<Option<tokio::sync::mpsc::Sender<String>>>>,
     pub session_runs: Arc<RwLock<HashMap<String, tokio::sync::mpsc::Sender<String>>>>,
     pub http_client: reqwest::Client,
+    pub shutdown_tx: broadcast::Sender<()>,
 }
 
 impl ControlPlaneState {
@@ -78,6 +81,7 @@ impl ControlPlaneState {
             abort_tx: Arc::new(RwLock::new(None)),
             session_runs: Arc::new(RwLock::new(HashMap::new())),
             http_client: reqwest::Client::new(),
+            shutdown_tx: broadcast::channel(16).0,
         }
     }
 
@@ -212,7 +216,11 @@ struct ValidationResponse {
 /// Builds the localhost-only Axum Control Plane router.
 pub fn build_router(state: ControlPlaneState) -> Router {
     Router::new()
+        .route("/health", get(health_handler))
+        .route("/health/liveness", get(liveness_handler))
+        .route("/health/readiness", get(readiness_handler))
         .route("/api/v1/health", get(health_handler))
+        .route("/robots.txt", get(robots_handler))
         .route("/openapi.json", get(openapi_handler))
         .route("/metrics", get(metrics_handler))
         .route("/api/v1/metrics", get(metrics_handler))
@@ -259,6 +267,7 @@ pub fn build_router(state: ControlPlaneState) -> Router {
         .route("/api/v1/pipelines/status", get(pipeline_status_handler))
         .merge(sessions::routes())
         .merge(studio::routes())
+        .layer(middleware::from_fn(security_headers_middleware))
         .with_state(state)
 }
 
@@ -276,7 +285,16 @@ pub async fn serve(port: u16, state: ControlPlaneState) -> Result<(), PummelErro
             context: format!("Failed to bind Control Plane on http://{addr}"),
         })?;
     tracing::info!("Pummel Control Plane listening on http://{}", addr);
-    axum::serve(listener, build_router(state))
+
+    let router = build_router(state);
+    let shutdown_signal = async {
+        tokio::signal::ctrl_c()
+            .await
+            .expect("failed to install Ctrl+C handler");
+    };
+
+    axum::serve(listener, router)
+        .with_graceful_shutdown(shutdown_signal)
         .await
         .map_err(|e| PummelError::Io {
             source: e,
@@ -291,6 +309,79 @@ async fn health_handler() -> impl IntoResponse {
         "version": env!("CARGO_PKG_VERSION"),
         "bind": "127.0.0.1",
     }))
+}
+
+/// Liveness probe: indicates the control plane process is running.
+async fn liveness_handler() -> impl IntoResponse {
+    Json(serde_json::json!({
+        "ok": true,
+        "service": "pummel-control-plane",
+        "check": "liveness",
+    }))
+}
+
+/// Readiness probe: indicates the control plane is ready to serve traffic.
+async fn readiness_handler(State(state): State<ControlPlaneState>) -> impl IntoResponse {
+    let _store = state.store;
+    let _cluster = state.cluster;
+    Json(serde_json::json!({
+        "ok": true,
+        "service": "pummel-control-plane",
+        "check": "readiness",
+        "bind": "127.0.0.1",
+    }))
+}
+
+/// robots.txt: disallow crawling of the localhost-only control plane.
+async fn robots_handler() -> impl IntoResponse {
+    (
+        StatusCode::OK,
+        [(header::CONTENT_TYPE, "text/plain; charset=utf-8")],
+        "User-agent: *\nDisallow: /\n",
+    )
+        .into_response()
+}
+
+/// RFC 7807 Problem Details error response.
+#[allow(dead_code)]
+fn problem_details(
+    status: StatusCode,
+    title: impl Into<String>,
+    detail: impl Into<String>,
+    instance: impl Into<String>,
+) -> Response {
+    let body = serde_json::json!({
+        "type": "about:blank",
+        "title": title.into(),
+        "status": status.as_u16(),
+        "detail": detail.into(),
+        "instance": instance.into(),
+    });
+    (
+        status,
+        [(header::CONTENT_TYPE, "application/problem+json")],
+        Json(body),
+    )
+        .into_response()
+}
+
+/// Security headers middleware applied to all Control Plane responses.
+async fn security_headers_middleware(
+    req: axum::extract::Request,
+    next: middleware::Next,
+) -> Result<Response, StatusCode> {
+    let mut response = next.run(req).await;
+    let headers = response.headers_mut();
+    headers.insert(
+        header::CONTENT_SECURITY_POLICY,
+        "script-src 'self'; object-src 'none'; base-uri 'self'"
+            .parse()
+            .unwrap(),
+    );
+    headers.insert(header::X_FRAME_OPTIONS, "DENY".parse().unwrap());
+    headers.insert(header::X_CONTENT_TYPE_OPTIONS, "nosniff".parse().unwrap());
+    headers.insert(header::REFERRER_POLICY, "no-referrer".parse().unwrap());
+    Ok(response)
 }
 
 async fn openapi_handler() -> impl IntoResponse {
@@ -333,7 +424,46 @@ async fn metrics_handler(State(state): State<ControlPlaneState>) -> impl IntoRes
         .read()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
         .clone();
-    Json(snapshot)
+
+    let mut body = String::new();
+    body.push_str("# HELP pummel_http_requests_total Total HTTP requests per endpoint\n");
+    body.push_str("# TYPE pummel_http_requests_total counter\n");
+    for (endpoint, stats) in &snapshot.endpoints {
+        body.push_str(&format!(
+            "pummel_http_requests_total{{endpoint=\"{}\"}} {}\n",
+            endpoint, stats.count
+        ));
+    }
+    body.push_str(
+        "# HELP pummel_http_request_failures_total Total HTTP request failures per endpoint\n",
+    );
+    body.push_str("# TYPE pummel_http_request_failures_total counter\n");
+    for (endpoint, stats) in &snapshot.endpoints {
+        body.push_str(&format!(
+            "pummel_http_request_failures_total{{endpoint=\"{}\"}} {}\n",
+            endpoint, stats.failures
+        ));
+    }
+    body.push_str(
+        "# HELP pummel_http_request_duration_ms_total Total request duration ms per endpoint\n",
+    );
+    body.push_str("# TYPE pummel_http_request_duration_ms_total counter\n");
+    for (endpoint, stats) in &snapshot.endpoints {
+        body.push_str(&format!(
+            "pummel_http_request_duration_ms_total{{endpoint=\"{}\"}} {}\n",
+            endpoint, stats.total_time_ms
+        ));
+    }
+
+    (
+        StatusCode::OK,
+        [(
+            header::CONTENT_TYPE,
+            "text/plain; version=0.0.4; charset=utf-8",
+        )],
+        body,
+    )
+        .into_response()
 }
 
 async fn stop_handler(State(state): State<ControlPlaneState>) -> impl IntoResponse {
@@ -371,15 +501,12 @@ async fn validate_handler(Json(payload): Json<ConfigTextPayload>) -> impl IntoRe
             };
             (StatusCode::OK, Json(resp)).into_response()
         }
-        Err(e) => (
+        Err(e) => problem_details(
             StatusCode::BAD_REQUEST,
-            Json(ValidationResponse {
-                valid: false,
-                warnings: Vec::new(),
-                errors: vec![format!("[SERDE] {e}")],
-            }),
-        )
-            .into_response(),
+            "Invalid scenario YAML",
+            format!("Failed to parse scenario configuration: {e}"),
+            "/api/v1/runs/validate",
+        ),
     }
 }
 

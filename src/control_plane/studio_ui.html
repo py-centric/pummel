@@ -3,278 +3,612 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
   <title>Pummel Studio - Multi-Project Load Testing</title>
   <style>
     :root {
-      --bg: #0f1117;
-      --surface: #171a23;
-      --surface-2: #1f2430;
-      --border: #2c3344;
-      --text: #e6ebf5;
-      --muted: #98a2b3;
-      --accent: #7c5cff;
-      --accent-hover: #9074ff;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --err: #ef4444;
-      --radius: 10px;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --pummel-canvas: #0B0E14;
+      --pummel-surface: #121722;
+      --pummel-surface-alt: #1A2232;
+      --pummel-surface-container: #1E2A3E;
+      --pummel-surface-container-high: #243046;
+      --pummel-glass-1: rgba(26, 31, 46, 0.52);
+      --pummel-glass-2: rgba(30, 38, 56, 0.62);
+      --pummel-glass-3: rgba(38, 49, 71, 0.70);
+      --pummel-glass-border: rgba(120, 138, 170, 0.22);
+      --pummel-border: #28334A;
+      --pummel-border-strong: #475569;
+      --pummel-text: #F1F5F9;
+      --pummel-text-secondary: #CBD5E1;
+      --pummel-muted: #94A3B8;
+      --pummel-primary: #7C3AED;
+      --pummel-primary-container: #2E1B4E;
+      --pummel-on-primary: #FFFFFF;
+      --pummel-accent: #06B6D4;
+      --pummel-accent-container: #0E2D36;
+      --pummel-ok: #10B981;
+      --pummel-ok-container: #064E3B;
+      --pummel-warn: #F59E0B;
+      --pummel-warn-container: #452A0A;
+      --pummel-err: #EF4444;
+      --pummel-err-container: #450A0A;
+      --radius-xs: 4px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --transition: 180ms cubic-bezier(0.2, 0, 0, 1);
     }
+
     * { box-sizing: border-box; }
+
+    html, body { height: 100%; }
+
     body {
       margin: 0;
       font-family: var(--sans);
-      background: var(--bg);
-      color: var(--text);
+      color: var(--pummel-text);
+      background:
+        radial-gradient(1100px 620px at 12% -8%, rgba(124, 58, 237, 0.22), transparent 60%),
+        radial-gradient(900px 540px at 96% 4%, rgba(6, 182, 212, 0.14), transparent 62%),
+        radial-gradient(700px 500px at 50% 110%, rgba(124, 58, 237, 0.10), transparent 60%),
+        var(--pummel-canvas);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      -webkit-font-smoothing: antialiased;
     }
+
+    /* ---------------- Liquid Glass primitives ---------------- */
+    .glass {
+      background: linear-gradient(155deg, var(--pummel-glass-2), var(--pummel-glass-1));
+      border: 1px solid var(--pummel-glass-border);
+      border-radius: var(--radius-xl);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.06) inset,
+        0 18px 48px rgba(3, 6, 14, 0.42);
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+    }
+
+    /* ---------------- Header ---------------- */
     header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 14px 24px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: var(--space-3);
+      background: rgba(11, 14, 20, 0.72);
+      border-bottom: 1px solid var(--pummel-glass-border);
+      backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
     }
+
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: var(--space-3);
       font-weight: 700;
-      letter-spacing: 0.2px;
+      letter-spacing: -0.01em;
+      font-size: 17px;
     }
+
     .brand-badge {
-      background: var(--accent);
-      color: #fff;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
+      background: linear-gradient(135deg, var(--pummel-primary), var(--pummel-accent));
+      color: var(--pummel-on-primary);
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.38);
     }
+
+    .brand-sub {
+      color: var(--pummel-muted);
+      font-weight: 500;
+      font-size: 13px;
+    }
+
     .tenant-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: var(--space-2);
     }
+
     .tenant-bar label {
-      font-size: 12px;
-      color: var(--muted);
+      font-size: 11px;
+      color: var(--pummel-muted);
       text-transform: uppercase;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.12em;
+      font-weight: 600;
     }
+
+    /* ---------------- Controls ---------------- */
     select, input, textarea, button {
       font-family: inherit;
       font-size: 13px;
-      color: var(--text);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 7px 10px;
+      color: var(--pummel-text);
+      background: rgba(26, 34, 50, 0.72);
+      border: 1px solid var(--pummel-border);
+      border-radius: var(--radius-md);
+      padding: 8px 11px;
+      transition: border-color var(--transition), background var(--transition), box-shadow var(--transition), transform var(--transition);
     }
-    select:focus, input:focus, textarea:focus {
-      outline: none;
-      border-color: var(--accent);
+
+    select:hover, input:hover, textarea:hover {
+      border-color: var(--pummel-border-strong);
     }
+
+    select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-visible {
+      outline: 2px solid var(--pummel-accent);
+      outline-offset: 2px;
+      border-color: var(--pummel-accent);
+    }
+
     button {
       cursor: pointer;
       font-weight: 600;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      letter-spacing: 0.01em;
+      background: rgba(30, 42, 62, 0.78);
     }
+
     button:hover:not(:disabled) {
-      border-color: var(--accent);
+      border-color: var(--pummel-border-strong);
+      background: var(--pummel-surface-container);
     }
+
+    button:active:not(:disabled) { transform: translateY(1px); }
+
     button:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
+
     .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
+      background: linear-gradient(135deg, var(--pummel-primary), #6D28D9);
+      border-color: transparent;
+      color: var(--pummel-on-primary);
+      box-shadow: 0 8px 24px rgba(124, 58, 237, 0.30);
     }
+
     .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
+      background: linear-gradient(135deg, #8B5CF6, var(--pummel-primary));
+      border-color: transparent;
     }
+
     .btn-danger {
-      border-color: #5c262a;
-      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.42);
+      color: #FCA5A5;
+      background: rgba(69, 10, 10, 0.42);
     }
+
     .btn-danger:hover:not(:disabled) {
-      background: #3f181c;
-      border-color: var(--err);
+      background: var(--pummel-err-container);
+      border-color: var(--pummel-err);
     }
+
     .status-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
+      gap: 7px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 12px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      background: rgba(16, 185, 129, 0.10);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      color: #A7F3D0;
     }
+
     .dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--ok);
+      background: var(--pummel-ok);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
     }
+
+    /* ---------------- Layout ---------------- */
     main {
       flex: 1;
-      padding: 18px 20px;
+      padding: var(--space-5) var(--space-6) var(--space-8);
       display: grid;
-      grid-template-columns: 310px 1fr;
-      gap: 16px;
-      max-width: 1480px;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: var(--space-4);
+      max-width: 1560px;
       width: 100%;
       margin: 0 auto;
+      align-items: start;
     }
-    @media (max-width: 920px) {
+
+    @media (max-width: 980px) {
       main { grid-template-columns: 1fr; }
     }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
+
+    .stack {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: var(--space-4);
+      min-width: 0;
     }
+
+    /* ---------------- KPI metric cards ---------------- */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-3);
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 1120px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+      padding: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      min-height: 118px;
+      justify-content: space-between;
+    }
+
+    .kpi-card::after {
+      content: "";
+      position: absolute;
+      inset: -45% -20% auto auto;
+      width: 150px;
+      height: 150px;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.24), transparent 68%);
+      pointer-events: none;
+    }
+
+    .kpi-card.accent::after {
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.30), transparent 68%);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--pummel-muted);
+    }
+
+    .kpi-icon {
+      font-size: 18px;
+      opacity: 0.9;
+    }
+
+    .kpi-value {
+      font-size: 32px;
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-unit {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--pummel-muted);
+      margin-left: 2px;
+    }
+
+    .kpi-hint {
+      font-size: 12px;
+      color: var(--pummel-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ---------------- Cards ---------------- */
+    .card {
+      padding: var(--space-5);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      min-width: 0;
+    }
+
     .card-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: var(--space-2);
+      flex-wrap: wrap;
     }
+
     .card-title {
       margin: 0;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
+      letter-spacing: -0.01em;
     }
-    .muted { color: var(--muted); font-size: 12px; }
+
+    .eyebrow {
+      margin: 0 0 2px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--pummel-muted);
+    }
+
+    .muted { color: var(--pummel-muted); font-size: 12px; }
+
+    /* ---------------- Scenario list ---------------- */
     .scenario-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: var(--space-2);
     }
+
     .scenario-item {
-      padding: 9px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface-2);
+      padding: 11px 13px;
+      border: 1px solid var(--pummel-border);
+      border-radius: var(--radius-md);
+      background: rgba(26, 34, 50, 0.55);
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: var(--space-2);
+      transition: border-color var(--transition), background var(--transition), transform var(--transition);
     }
+
+    .scenario-item:hover {
+      border-color: var(--pummel-border-strong);
+      background: var(--pummel-surface-container);
+    }
+
     .scenario-item.active {
-      border-color: var(--accent);
-      background: #221d38;
+      border-color: var(--pummel-primary);
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.20), rgba(46, 27, 78, 0.36));
+      box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.28) inset;
     }
-    .scenario-name { font-weight: 600; font-size: 13px; }
-    .stack { display: flex; flex-direction: column; gap: 14px; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .scenario-name { font-weight: 650; font-size: 13px; }
+
+    .scenario-chip {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 3px 7px;
+      border-radius: 999px;
+      color: var(--pummel-accent);
+      background: var(--pummel-accent-container);
+      border: 1px solid rgba(6, 182, 212, 0.28);
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      align-items: center;
+    }
+
     .grow { flex: 1; min-width: 180px; }
+
+    /* ---------------- Editor ---------------- */
     textarea.yaml-editor {
       width: 100%;
-      min-height: 230px;
+      min-height: 280px;
       font-family: var(--mono);
       font-size: 12.5px;
-      line-height: 1.5;
+      line-height: 1.62;
       resize: vertical;
+      background: rgba(11, 14, 20, 0.72);
+      border-color: var(--pummel-border);
+      tab-size: 2;
     }
+
+    /* ---------------- Tables ---------------- */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--pummel-border);
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
       font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
     }
+
     th, td {
       text-align: left;
-      padding: 8px 9px;
-      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(40, 51, 74, 0.72);
+      white-space: nowrap;
     }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    tbody tr {
+      transition: background var(--transition);
+    }
+
+    tbody tr:hover { background: rgba(30, 42, 62, 0.42); }
+
     th {
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 11.5px;
+      position: sticky;
+      top: 0;
+      color: var(--pummel-muted);
+      font-weight: 700;
+      font-size: 10.5px;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.10em;
+      background: rgba(18, 23, 34, 0.96);
+      backdrop-filter: blur(8px);
     }
+
+    /* ---------------- Badges & banners ---------------- */
     .badge {
       display: inline-block;
-      padding: 2px 7px;
-      border-radius: 5px;
-      font-size: 11px;
-      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
+      border: 1px solid transparent;
     }
-    .badge-completed { background: #143622; color: #86efac; }
-    .badge-failed { background: #3b171b; color: #fca5a5; }
-    .badge-aborted { background: #3a2b12; color: #fcd34d; }
-    .badge-running { background: #1e2948; color: #93c5fd; }
+
+    .badge-completed { background: var(--pummel-ok-container); color: #A7F3D0; border-color: rgba(16, 185, 129, 0.34); }
+    .badge-failed { background: var(--pummel-err-container); color: #FCA5A5; border-color: rgba(239, 68, 68, 0.34); }
+    .badge-aborted { background: var(--pummel-warn-container); color: #FCD34D; border-color: rgba(245, 158, 11, 0.34); }
+    .badge-running { background: var(--pummel-primary-container); color: #C4B5FD; border-color: rgba(124, 58, 237, 0.36); }
+
     .banner {
-      padding: 9px 12px;
-      border-radius: 8px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
       font-size: 12.5px;
       display: none;
+      border: 1px solid transparent;
     }
+
     .banner.show { display: block; }
-    .banner.ok { background: #132f1e; border: 1px solid #22543d; color: #bbf7d0; }
-    .banner.err { background: #351519; border: 1px solid #7f1d1d; color: #fecaca; }
+    .banner.ok { background: rgba(6, 78, 59, 0.55); border-color: rgba(16, 185, 129, 0.38); color: #BBF7D0; }
+    .banner.err { background: rgba(69, 10, 10, 0.55); border-color: rgba(239, 68, 68, 0.40); color: #FECACA; }
+
+    /* ---------------- Dialog ---------------- */
     dialog {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      width: min(440px, 92vw);
+      background: linear-gradient(155deg, rgba(26, 34, 50, 0.96), rgba(18, 23, 34, 0.98));
+      color: var(--pummel-text);
+      border: 1px solid var(--pummel-glass-border);
+      border-radius: var(--radius-xl);
+      padding: var(--space-6);
+      width: min(460px, 92vw);
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(24px);
     }
-    dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
-    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
-    .field label { font-size: 12px; color: var(--muted); }
+
+    dialog::backdrop { background: rgba(3, 6, 14, 0.72); backdrop-filter: blur(4px); }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: var(--space-3); }
+    .field label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pummel-muted); }
+
+    /* ---------------- Footer ---------------- */
     footer {
-      border-top: 1px solid var(--border);
-      padding: 10px 20px;
+      border-top: 1px solid var(--pummel-glass-border);
+      padding: var(--space-3) var(--space-6);
       font-size: 12px;
-      color: var(--muted);
+      color: var(--pummel-muted);
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: var(--space-3);
+      background: rgba(11, 14, 20, 0.55);
+      backdrop-filter: blur(18px);
     }
-    footer a { color: #b7a4ff; text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
+
+    footer a { color: #C4B5FD; text-decoration: none; border-bottom: 1px solid transparent; }
+    footer a:hover { border-bottom-color: rgba(196, 181, 253, 0.55); }
+
+    /* ---------------- Motion preferences ---------------- */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <span class="brand-badge">PUMMEL</span>
+      <span class="brand-badge">Pummel</span>
       <span>Studio</span>
+      <span class="brand-sub">multi-project load engineering</span>
     </div>
     <div class="tenant-bar">
       <label for="project-switcher">Workspace</label>
       <select id="project-switcher" aria-label="Select project workspace"></select>
       <button id="btn-new-project" class="btn-primary" type="button">+ New Project</button>
       <button id="btn-delete-project" class="btn-danger" type="button">Delete</button>
-      <span class="status-pill" id="health-pill"><span class="dot"></span><span>Loopback Ready</span></span>
+      <span class="status-pill" id="health-pill"><span class="dot" aria-hidden="true"></span><span>Loopback Ready</span></span>
     </div>
   </header>
 
   <main>
-    <section class="card">
+    <section class="kpi-grid" aria-label="Workspace metrics">
+      <article class="card glass kpi-card accent">
+        <div class="kpi-top">
+          <span class="kpi-label">Projects</span>
+          <span class="kpi-icon" aria-hidden="true">🗂</span>
+        </div>
+        <div><span class="kpi-value" id="kpi-projects">0</span><span class="kpi-unit">workspaces</span></div>
+        <div class="kpi-hint">Tenant roots registered on this host</div>
+      </article>
+
+      <article class="card glass kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Scenarios</span>
+          <span class="kpi-icon" aria-hidden="true">🧩</span>
+        </div>
+        <div><span class="kpi-value" id="kpi-scenarios">0</span><span class="kpi-unit">in workspace</span></div>
+        <div class="kpi-hint" id="kpi-scenarios-hint">No scenarios selected</div>
+      </article>
+
+      <article class="card glass kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Recorded Runs</span>
+          <span class="kpi-icon" aria-hidden="true">📈</span>
+        </div>
+        <div><span class="kpi-value" id="kpi-runs">0</span><span class="kpi-unit">total</span></div>
+        <div class="kpi-hint" id="kpi-runs-hint">Awaiting first validation run</div>
+      </article>
+
+      <article class="card glass kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Last Run</span>
+          <span class="kpi-icon" aria-hidden="true">🛡</span>
+        </div>
+        <div><span class="kpi-value" id="kpi-last-status">IDLE</span></div>
+        <div class="kpi-hint" id="kpi-last-detail">No runs recorded</div>
+      </article>
+    </section>
+
+    <section class="card glass">
       <div class="card-header">
-        <h2 class="card-title">Project Scenarios</h2>
+        <div>
+          <p class="eyebrow">Tenant</p>
+          <h2 class="card-title">Project Scenarios</h2>
+        </div>
         <button id="btn-new-scenario" type="button">+ New</button>
       </div>
       <div id="project-meta" class="muted"></div>
@@ -282,9 +616,12 @@
     </section>
 
     <section class="stack">
-      <div class="card">
+      <div class="card glass">
         <div class="card-header">
-          <h2 class="card-title">Scenario Editor</h2>
+          <div>
+            <p class="eyebrow">Authoring</p>
+            <h2 class="card-title">Scenario Editor</h2>
+          </div>
           <div class="row">
             <button id="btn-validate" type="button">Validate YAML</button>
             <button id="btn-record-run" type="button">Validate &amp; Record Run</button>
@@ -297,15 +634,18 @@
           <input id="scenario-desc" class="grow" placeholder="Description (optional)" />
         </div>
         <textarea id="scenario-yaml" class="yaml-editor" spellcheck="false"></textarea>
-        <div id="status-banner" class="banner"></div>
+        <div id="status-banner" class="banner" role="status" aria-live="polite"></div>
       </div>
 
-      <div class="card">
+      <div class="card glass">
         <div class="card-header">
-          <h2 class="card-title">Run History</h2>
+          <div>
+            <p class="eyebrow">Observability</p>
+            <h2 class="card-title">Run History</h2>
+          </div>
           <span id="run-count" class="muted">0 runs</span>
         </div>
-        <div style="overflow-x: auto;">
+        <div class="table-wrap">
           <table>
             <thead>
               <tr>
@@ -327,7 +667,7 @@
   </main>
 
   <footer>
-    <span>Pummel Local Studio (127.0.0.1 loopback only)</span>
+    <span>Pummel Local Studio · 127.0.0.1 loopback only · Built by PyCentric</span>
     <span>
       <a href="/api/projects" target="_blank" rel="noopener">/api/projects</a> |
       <a href="/openapi.json" target="_blank" rel="noopener">/openapi.json</a> |
@@ -335,9 +675,10 @@
     </span>
   </footer>
 
-  <dialog id="new-project-dialog">
+  <dialog id="new-project-dialog" aria-labelledby="new-project-title">
     <form method="dialog" id="new-project-form">
-      <h3 style="margin-top: 0;">Create Project Workspace</h3>
+      <p class="eyebrow">Tenant onboarding</p>
+      <h3 id="new-project-title" style="margin: 0 0 16px;">Create Project Workspace</h3>
       <div class="field">
         <label for="np-name">Project Name</label>
         <input id="np-name" required placeholder="e.g. Payments API" />
@@ -392,6 +733,13 @@
       npDesc: document.getElementById('np-desc'),
       npRoot: document.getElementById('np-root'),
       npCancel: document.getElementById('np-cancel'),
+      kpiProjects: document.getElementById('kpi-projects'),
+      kpiScenarios: document.getElementById('kpi-scenarios'),
+      kpiScenariosHint: document.getElementById('kpi-scenarios-hint'),
+      kpiRuns: document.getElementById('kpi-runs'),
+      kpiRunsHint: document.getElementById('kpi-runs-hint'),
+      kpiLastStatus: document.getElementById('kpi-last-status'),
+      kpiLastDetail: document.getElementById('kpi-last-detail'),
     };
 
     function showBanner(kind, message) {
@@ -406,6 +754,43 @@
 
     function currentProject() {
       return state.projects.find((p) => p.slug === state.activeSlug) || state.projects[0];
+    }
+
+    function latestRun(runs) {
+      return runs.reduce((latest, run) => {
+        if (!latest) return run;
+        return new Date(run.started_at) > new Date(latest.started_at) ? run : latest;
+      }, null);
+    }
+
+    function renderKpis(proj) {
+      els.kpiProjects.textContent = String(state.projects.length);
+      els.kpiScenarios.textContent = String(proj.scenarios.length);
+      els.kpiScenariosHint.textContent = proj.scenarios.length
+        ? proj.scenarios.length + (proj.scenarios.length === 1 ? ' scenario in ' : ' scenarios in ') + proj.name
+        : 'No scenarios yet in ' + proj.name;
+      els.kpiRuns.textContent = String(proj.runs.length);
+      els.kpiRunsHint.textContent = proj.runs.length
+        ? 'Latest recorded run ' + new Date(latestRun(proj.runs).started_at).toLocaleDateString()
+        : 'Awaiting first validation run';
+
+      const last = latestRun(proj.runs);
+      if (!last) {
+        els.kpiLastStatus.textContent = 'IDLE';
+        els.kpiLastStatus.style.color = 'var(--pummel-muted)';
+        els.kpiLastDetail.textContent = 'No runs recorded';
+        return;
+      }
+      const status = (last.status || 'completed').toLowerCase();
+      const palette = {
+        completed: 'var(--pummel-ok)',
+        failed: 'var(--pummel-err)',
+        aborted: 'var(--pummel-warn)',
+        running: '#C4B5FD',
+      };
+      els.kpiLastStatus.textContent = status.toUpperCase();
+      els.kpiLastStatus.style.color = palette[status] || 'var(--pummel-text)';
+      els.kpiLastDetail.textContent = last.scenario_name + ' · ' + last.total_requests + ' req · ' + last.p95_ms.toFixed(1) + 'ms p95';
     }
 
     async function api(path, options) {
@@ -449,10 +834,12 @@
       const proj = currentProject();
       if (!proj) return;
 
+      renderKpis(proj);
+
       const metaParts = ['slug: ' + proj.slug];
       if (proj.description) metaParts.push(proj.description);
       if (proj.root_path) metaParts.push('path: ' + proj.root_path);
-      els.projectMeta.textContent = metaParts.join(' | ');
+      els.projectMeta.textContent = metaParts.join(' · ');
 
       els.scenarioList.innerHTML = '';
       if (proj.scenarios.length === 0) {
@@ -464,6 +851,8 @@
         for (const scen of proj.scenarios) {
           const item = document.createElement('div');
           item.className = 'scenario-item' + (scen.id === state.selectedScenarioId ? ' active' : '');
+          item.setAttribute('role', 'button');
+          item.tabIndex = 0;
           const left = document.createElement('div');
           const title = document.createElement('div');
           title.className = 'scenario-name';
@@ -473,11 +862,23 @@
           desc.textContent = scen.description || scen.id;
           left.appendChild(title);
           left.appendChild(desc);
+          const chip = document.createElement('span');
+          chip.className = 'scenario-chip';
+          chip.textContent = 'YAML';
           item.appendChild(left);
+          item.appendChild(chip);
           item.addEventListener('click', () => {
             state.selectedScenarioId = scen.id;
             clearBanner();
             render();
+          });
+          item.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              state.selectedScenarioId = scen.id;
+              clearBanner();
+              render();
+            }
           });
           els.scenarioList.appendChild(item);
         }
@@ -535,6 +936,7 @@
           delBtn.type = 'button';
           delBtn.textContent = 'x';
           delBtn.title = 'Delete run';
+          delBtn.setAttribute('aria-label', 'Delete run');
           delBtn.addEventListener('click', async () => {
             await api('/api/projects/' + encodeURIComponent(proj.slug) + '/runs/' + encodeURIComponent(run.id), {
               method: 'DELETE',

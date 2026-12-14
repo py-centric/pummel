@@ -115,7 +115,7 @@ export function buildSeededSession(params: {
     specFormat: 'yaml',
     rawSpecText,
     config: targetedConfig,
-    selectedClusterId: cluster.id,
+    selectedClusterId: params.clusterId,
     runState,
     pinned: Boolean(params.pinned),
     archived: false,

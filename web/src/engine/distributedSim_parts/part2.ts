@@ -151,6 +151,13 @@ export function startDistributedRun(
   }
 
   const fresh = createInitialClusterState(config, state.workers);
+
+  // Honor an explicitly-set duration on the source run state (e.g. a short
+  // restart window) instead of always recomputing from the execution plan.
+  if (state.totalDurationSec > 0) {
+    fresh.totalDurationSec = state.totalDurationSec;
+  }
+
   const hooks = fresh.hookExecutions.map((h) =>
     h.phase === 'prepare' || h.phase === 'startup'
       ? { ...h, status: 'completed' as const, timestampSec: 0 }

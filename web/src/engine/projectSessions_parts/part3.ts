@@ -146,7 +146,7 @@ export function compactRunStateForStorage(runState: DistributedRunState): Distri
     logs: runState.logs.slice(0, 60),
     endpoints: runState.endpoints.map((ep) => ({
       ...ep,
-      timings: ep.timings.slice(-120),
+      timingsMs: ep.timingsMs.slice(-120),
     })),
   };
 }

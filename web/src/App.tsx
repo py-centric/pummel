@@ -9,8 +9,9 @@ import { PummelProvider } from './context/PummelContext';
 import { LayoutShell } from './components/LayoutShell';
 import { ClusterOverviewPage } from './pages/ClusterOverviewPage';
 import { WorkspacePage } from './pages/WorkspacePage';
+import { RunHistoryPage } from './pages/RunHistoryPage';
 import { CompliancePage } from './pages/CompliancePage';
-import { FacilitiesPage } from './pages/FacilitiesPage';
+import { SettingsPage } from './pages/SettingsPage';
 
 export default function App() {
   return (
@@ -21,8 +22,9 @@ export default function App() {
             <Routes>
               <Route path="/" element={<ClusterOverviewPage />} />
               <Route path="/workspace" element={<WorkspacePage />} />
+              <Route path="/runs" element={<RunHistoryPage />} />
               <Route path="/compliance" element={<CompliancePage />} />
-              <Route path="/facilities" element={<FacilitiesPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </LayoutShell>

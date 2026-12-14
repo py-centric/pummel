@@ -43,6 +43,9 @@ async fn test_sla_per_subject_integration() -> Result<(), PummelError> {
             token: None,
             org: None,
             bucket: None,
+            keyspace: None,
+            table: None,
+            ttl_secs: None,
             interval: None,
             failed_threshold: None,
             sla: vec![

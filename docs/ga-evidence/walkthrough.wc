@@ -1,0 +1,27 @@
+goto "http://127.0.0.1:8000/"
+wait for_selector "header"
+screenshot "docs/ga-evidence/screenshots/01_live_execution.png"
+
+click "button[aria-label='Start Load Test']"
+wait for_selector "button[aria-label='Stop Load Test']"
+screenshot "docs/ga-evidence/screenshots/02_live_execution_running.png"
+
+goto "http://127.0.0.1:8000/#/workspace"
+wait for_selector "main"
+screenshot "docs/ga-evidence/screenshots/03_scenario_builder.png"
+
+goto "http://127.0.0.1:8000/#/runs"
+wait for_selector "main"
+screenshot "docs/ga-evidence/screenshots/04_run_history.png"
+
+goto "http://127.0.0.1:8000/#/compliance"
+wait for_selector "main"
+screenshot "docs/ga-evidence/screenshots/05_compliance_sla.png"
+
+goto "http://127.0.0.1:8000/#/settings"
+wait for_selector "main"
+screenshot "docs/ga-evidence/screenshots/06_enterprise_settings.png"
+
+click "button[aria-label='Keyboard shortcuts']"
+wait for_selector "#keyboard-shortcuts-title"
+screenshot "docs/ga-evidence/screenshots/07_keyboard_shortcuts.png"
