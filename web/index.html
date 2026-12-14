@@ -1,26 +1,23 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Pummel Control Plane</title>
+    <title>Pummel Studio | Enterprise Load Testing Control Plane</title>
     <meta
       name="description"
-      content="Distributed Rust load-testing control plane with gRPC worker coordination, live Ratatui TUI dashboard, declarative config studio, and SLA compliance auditing."
+      content="Enterprise Rust load-testing control plane with distributed gRPC worker coordination, live telemetry, declarative scenario studio, run comparison, and SLA compliance auditing."
     />
-    <meta property="og:title" content="Pummel Control Plane" />
+    <meta name="pummel-studio-api" content="/api/projects" />
+    <meta property="og:title" content="Pummel Studio | Enterprise Load Testing Control Plane" />
     <meta
       property="og:description"
-      content="Distributed Rust load-testing control plane with gRPC worker coordination, live Ratatui TUI dashboard, declarative config studio, and SLA compliance auditing."
+      content="Enterprise Rust load-testing control plane with distributed gRPC worker coordination, live telemetry, declarative scenario studio, run comparison, and SLA compliance auditing."
     />
     <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    
-    
-    
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-orange-100 selection:text-orange-950 dark:bg-slate-950 dark:text-slate-100 dark:selection:bg-orange-900/60 dark:selection:text-orange-100">
-    <div id="root"></div>
+  <body class="bg-[#F8F7FC] text-slate-900 antialiased selection:bg-violet-200 selection:text-violet-950 dark:bg-[#0B0F19] dark:text-slate-100 dark:selection:bg-violet-800/60 dark:selection:text-violet-100">
+    <div id="root" data-component="project-switcher"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -244,7 +244,7 @@ export function ClusterHealthSidebar({
                     </div>
                     <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                       <div
-                        className={`h-full rounded-full transition-all duration-300 ${getBarColorClass(node.cpuPct)}`}
+                        className={`h-full rounded-full transition-[width] duration-300 ${getBarColorClass(node.cpuPct)}`}
                         style={{ width: `${node.cpuPct}%` }}
                       />
                     </div>
@@ -263,7 +263,7 @@ export function ClusterHealthSidebar({
                     </div>
                     <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                       <div
-                        className={`h-full rounded-full transition-all duration-300 ${getBarColorClass(node.ramPct)}`}
+                        className={`h-full rounded-full transition-[width] duration-300 ${getBarColorClass(node.ramPct)}`}
                         style={{ width: `${node.ramPct}%` }}
                       />
                     </div>
@@ -282,7 +282,7 @@ export function ClusterHealthSidebar({
                     </div>
                     <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                       <div
-                        className={`h-full rounded-full transition-all duration-300 ${getBarColorClass(node.networkPct)}`}
+                        className={`h-full rounded-full transition-[width] duration-300 ${getBarColorClass(node.networkPct)}`}
                         style={{ width: `${node.networkPct}%` }}
                       />
                     </div>

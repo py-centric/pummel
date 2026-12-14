@@ -91,7 +91,7 @@ export function GlobalSearch() {
     navigate(item.route, { state: item.navigationState });
   };
 
-  const handleQuickJump = (route: '/' | '/workspace' | '/compliance' | '/facilities') => {
+  const handleQuickJump = (route: '/' | '/workspace' | '/runs' | '/compliance' | '/settings') => {
     setOpen(false);
     setQuery('');
     navigate(route);
@@ -119,7 +119,7 @@ export function GlobalSearch() {
     if (cat === 'config') {
       return (
         <FileCode2
-          className="h-4 w-4 shrink-0 text-orange-600 dark:text-orange-400"
+          className="h-4 w-4 shrink-0 text-[#5B21B6] dark:text-violet-400"
           aria-hidden="true"
         />
       );
@@ -257,7 +257,7 @@ export function GlobalSearch() {
                 onClick={() => handleQuickJump('/')}
                 className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               >
-                <Terminal className="h-3 w-3 text-orange-600 dark:text-orange-400" aria-hidden="true" />
+                <Terminal className="h-3 w-3 text-[#5B21B6] dark:text-violet-400" aria-hidden="true" />
                 Coordinator Cluster ({config.distributed.coordinatorBind})
               </button>
               <button
@@ -265,8 +265,16 @@ export function GlobalSearch() {
                 onClick={() => handleQuickJump('/workspace')}
                 className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               >
-                <FileCode2 className="h-3 w-3 text-orange-600 dark:text-orange-400" aria-hidden="true" />
-                pummel.yaml Workspace
+                <FileCode2 className="h-3 w-3 text-[#5B21B6] dark:text-violet-400" aria-hidden="true" />
+                Scenario Builder
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickJump('/runs')}
+                className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              >
+                <Terminal className="h-3 w-3 text-[#5B21B6] dark:text-violet-400" aria-hidden="true" />
+                Run History &amp; Compare
               </button>
               <button
                 type="button"
@@ -278,11 +286,11 @@ export function GlobalSearch() {
               </button>
               <button
                 type="button"
-                onClick={() => handleQuickJump('/facilities')}
+                onClick={() => handleQuickJump('/settings')}
                 className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               >
-                <Building2 className="h-3 w-3 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-                Facilities L&amp;F
+                <Building2 className="h-3 w-3 text-violet-600 dark:text-violet-400" aria-hidden="true" />
+                Enterprise Settings
               </button>
             </div>
 

@@ -4,8 +4,28 @@ schema_version = "1.0.0"
 [project]
 name = "pummel"
 version = "1.0.0"
-layer = "layer2_domain_ai_fintech"
+layer = "L0"
 description = "High-performance protocol benchmarking and load testing engine"
+engagement_tier = "internal"
+license_posture = "osi-permissive"
+license = "Apache-2.0"
+
+[surfaces.ui]
+status = "required"
+target = "react19-vite-m3e"
+desktop = "rust-gpui"
+
+[surfaces.tui]
+status = "optional"
+target = "rust-ratatui"
+
+[surfaces.cli]
+status = "required"
+target = "rust-clap"
+
+[surfaces.mcp]
+status = "required"
+target = "fastmcp-oci"
 
 [toolchain]
 rust = ">=1.85"

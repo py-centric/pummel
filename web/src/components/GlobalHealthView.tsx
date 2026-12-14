@@ -82,7 +82,7 @@ export function GlobalHealthView({
           </div>
           <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
             <div
-              className="h-full rounded-full bg-sky-600 transition-all dark:bg-sky-400"
+              className="h-full rounded-full bg-[#7C3AED] transition-[width] dark:bg-violet-400"
               style={{ width: `${globalHealth.capacityUtilizationPct}%` }}
             />
           </div>

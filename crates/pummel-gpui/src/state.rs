@@ -23,6 +23,8 @@ use pummel::models::config::Configuration;
 use std::path::Path;
 use uuid::Uuid;
 
+use crate::design_tokens::PummelThemeMode;
+
 /// Active top-level dashboard tab route in the Pummel GPUI window.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ActiveTab {
@@ -34,11 +36,11 @@ pub enum ActiveTab {
 }
 
 /// Color theme mode for the Pummel GPUI desktop interface.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ThemeMode {
-    Dark,
-    Light,
-}
+///
+/// Re-exported from [`crate::design_tokens::PummelThemeMode`] so the GPUI
+/// state layer and the design-token layer share a single theme type without
+/// depending on the proprietary `pc_gpui_kit`.
+pub type ThemeMode = PummelThemeMode;
 
 /// Timestamped diagnostic log entry shown in the desktop console drawer.
 #[derive(Debug, Clone)]
@@ -55,6 +57,8 @@ pub struct PummelAppState {
     pub control_plane_port: u16,
     pub active_tab: ActiveTab,
     pub theme: ThemeMode,
+    pub calm_mode: bool,
+    pub whimsical_injection: bool,
     pub projects: Vec<ProjectEntry>,
     pub workspace_sessions: Vec<WorkspaceSession>,
     pub active_session_id: String,
@@ -78,6 +82,14 @@ pub struct PummelAppState {
     pub search_query: String,
     pub status_banner: String,
     pub target_concurrency: usize,
+    /// Project switcher state (for multi-project tenancy)
+    pub active_project_id: Option<String>,
+    /// Command palette open state
+    pub command_palette_open: bool,
+    /// Whether the header workspace picker is expanded.
+    pub project_picker_open: bool,
+    /// Sidebar collapsed state
+    pub sidebar_collapsed: bool,
 }
 
 impl PummelAppState {
@@ -140,6 +152,8 @@ impl PummelAppState {
             control_plane_port,
             active_tab: ActiveTab::ClusterOverview,
             theme: ThemeMode::Dark,
+            calm_mode: false,
+            whimsical_injection: false,
             projects,
             workspace_sessions,
             active_session_id,
@@ -170,6 +184,10 @@ impl PummelAppState {
             search_query: String::new(),
             status_banner: "Idle - Ready".to_string(),
             target_concurrency: 20,
+            active_project_id: None,
+            command_palette_open: false,
+            project_picker_open: false,
+            sidebar_collapsed: false,
         };
         state.refresh_discovered_scenarios();
         state.refresh_compliance();

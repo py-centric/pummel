@@ -27,7 +27,7 @@ export function stepDistributedRun(
     holdForSec: 45,
   };
 
-  if (nextElapsed > state.totalDurationSec) {
+  if (nextElapsed >= state.totalDurationSec) {
     return stopDistributedRun(state, 'completed');
   }
 

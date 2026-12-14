@@ -1,0 +1,46 @@
+1
+00:00:00,000 --> 00:00:03,250
+Welcome to Pummel Studio, PyCentric's
+enterprise Rust load testing control
+
+2
+00:00:03,250 --> 00:00:05,215
+plane.
+
+3
+00:00:05,635 --> 00:00:10,271
+On the Live Execution dashboard,
+monitor distributed virtual users,
+
+4
+00:00:10,271 --> 00:00:14,907
+throughput, and p95 and p99 latency
+in real time.
+
+5
+00:00:15,327 --> 00:00:18,817
+Switch to the Scenario Builder to
+validate YAML configurations, then
+
+6
+00:00:18,817 --> 00:00:22,307
+open Run History to compare
+regressions side by side and export
+
+7
+00:00:22,307 --> 00:00:25,798
+executive reports.
+
+8
+00:00:26,218 --> 00:00:30,103
+Audit SLA compliance, configure
+anomaly thresholds and RBAC tokens in
+
+9
+00:00:30,103 --> 00:00:33,988
+Settings, and toggle between Obsidian
+Dark and Daylight Ivory themes with
+
+10
+00:00:33,988 --> 00:00:37,874
+full keyboard shortcuts.

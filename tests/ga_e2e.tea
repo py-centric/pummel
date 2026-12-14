@@ -1,0 +1,91 @@
+# Pummel Control Plane GA End-to-End Tea Suite (ADR-L0-DX-07)
+# Run: TEA_ALLOW_LOOPBACK=1 tea run --parser local --sut-config sut.yaml tests/ga_e2e.tea
+
+## Step 1: Root Studio SPA Shell
+GET http://127.0.0.1:8000/
+---
+Assert status is 200
+Assert response contains "Pummel Studio"
+Assert response contains "project-switcher"
+
+## Step 2: Health Probe (/health)
+GET http://127.0.0.1:8000/health
+---
+Assert status is 200
+Assert response contains "pummel-control-plane"
+
+## Step 3: Versioned Health Probe (/api/v1/health)
+GET http://127.0.0.1:8000/api/v1/health
+---
+Assert status is 200
+Assert response contains "pummel-control-plane"
+Assert response contains "127.0.0.1"
+
+## Step 4: OpenAPI 3.1.0 Contract
+GET http://127.0.0.1:8000/openapi.json
+---
+Assert status is 200
+Assert response contains "3.1.0"
+Assert response contains "Pummel Control Plane API"
+
+## Step 5: Live Real-Time Metrics & Built-in Templates
+GET http://127.0.0.1:8000/api/v1/metrics
+---
+Assert status is 200
+
+## Step 6: Built-in Scenario Templates
+GET http://127.0.0.1:8000/api/v1/templates
+---
+Assert status is 200
+
+## Step 7: List Multi-Project Workspaces
+GET http://127.0.0.1:8000/api/projects
+---
+Assert status is 200
+Assert response contains "active_slug"
+
+## Step 8: Create GA Verification Workspace
+POST http://127.0.0.1:8000/api/projects
+Header: Content-Type: application/json
+{"name": "GA Verification Workspace", "description": "Automated Tea E2E verification workspace"}
+---
+Assert status is 201
+Assert response contains "ga-verification-workspace"
+
+## Step 9: Select GA Verification Workspace
+POST http://127.0.0.1:8000/api/projects/ga-verification-workspace/select
+Header: Content-Type: application/json
+{}
+---
+Assert status is 200
+Assert response contains "ga-verification-workspace"
+
+## Step 10: Record Load Test Run in Workspace
+POST http://127.0.0.1:8000/api/projects/ga-verification-workspace/runs
+Header: Content-Type: application/json
+{"scenario_name": "Checkout Peak Burst", "duration_sec": 30, "total_requests": 12400, "total_failures": 2, "avg_ms": 18.4, "p95_ms": 44.2, "p99_ms": 78.6}
+---
+Assert status is 201
+Assert response contains "Checkout Peak Burst"
+
+## Step 11: List Recorded Workspace Runs
+GET http://127.0.0.1:8000/api/projects/ga-verification-workspace/runs
+---
+Assert status is 200
+Assert response contains "Checkout Peak Burst"
+
+## Step 12: Cleanup GA Verification Workspace
+DELETE http://127.0.0.1:8000/api/projects/ga-verification-workspace
+---
+Assert status is 204
+
+## Step 13: Cluster Workers & Post-Run Analysis
+GET http://127.0.0.1:8000/api/v1/workers
+---
+Assert status is 200
+
+## Step 14: Post-Run Telemetry Analysis
+GET http://127.0.0.1:8000/api/v1/runs/analysis
+---
+Assert status is 200
+Assert response contains "analysis"

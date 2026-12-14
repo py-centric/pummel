@@ -1,0 +1,4 @@
+Narrator: Welcome to Pummel Studio, PyCentric's enterprise Rust load testing control plane.
+Narrator: On the Live Execution dashboard, monitor distributed virtual users, throughput, and p95 and p99 latency in real time.
+Narrator: Switch to the Scenario Builder to validate YAML configurations, then open Run History to compare regressions side by side and export executive reports.
+Narrator: Audit SLA compliance, configure anomaly thresholds and RBAC tokens in Settings, and toggle between Obsidian Dark and Daylight Ivory themes with full keyboard shortcuts.

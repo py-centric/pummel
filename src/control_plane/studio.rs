@@ -6,11 +6,12 @@ use crate::projects::{CreateProjectInput, NewRunRecord, UpdateProjectInput, Upse
 use axum::{
     Json, Router,
     extract::{Path, State},
-    http::StatusCode,
+    http::{StatusCode, header},
     response::{Html, IntoResponse},
     routing::{delete, get, post},
 };
 use std::net::SocketAddr;
+use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
 /// Default loopback port for `pummel` / `pummel studio`.
@@ -22,6 +23,7 @@ const STUDIO_UI_HTML: &str = include_str!("studio_ui.html");
 pub fn routes() -> Router<ControlPlaneState> {
     Router::new()
         .route("/", get(studio_index_handler))
+        .route("/assets/{file}", get(studio_asset_handler))
         .route(
             "/api/projects",
             get(list_projects_handler).post(create_project_handler),
@@ -172,8 +174,69 @@ fn error_response(err: PummelError) -> axum::response::Response {
     (status, Json(serde_json::json!({ "error": msg }))).into_response()
 }
 
-async fn studio_index_handler() -> Html<&'static str> {
-    Html(STUDIO_UI_HTML)
+fn resolve_web_dist_dir() -> Option<PathBuf> {
+    if let Ok(env_dir) = std::env::var("PUMMEL_WEB_DIST") {
+        let p = PathBuf::from(env_dir);
+        if p.join("index.html").is_file() {
+            return Some(p);
+        }
+    }
+    if let Ok(exe) = std::env::current_exe()
+        && let Some(exe_dir) = exe.parent()
+    {
+        let beside_exe = exe_dir.join("web").join("dist");
+        if beside_exe.join("index.html").is_file() {
+            return Some(beside_exe);
+        }
+    }
+    let cwd_dist = PathBuf::from("web").join("dist");
+    if cwd_dist.join("index.html").is_file() {
+        return Some(cwd_dist);
+    }
+    None
+}
+
+async fn studio_index_handler() -> Html<String> {
+    if let Some(dist_dir) = resolve_web_dist_dir()
+        && let Ok(html) = std::fs::read_to_string(dist_dir.join("index.html"))
+    {
+        return Html(html);
+    }
+    Html(STUDIO_UI_HTML.to_string())
+}
+
+async fn studio_asset_handler(Path(file): Path<String>) -> impl IntoResponse {
+    if file.is_empty() || file.contains("..") || file.contains('/') || file.contains('\\') {
+        return StatusCode::BAD_REQUEST.into_response();
+    }
+    let Some(dist_dir) = resolve_web_dist_dir() else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let asset_path = dist_dir.join("assets").join(&file);
+    let Ok(bytes) = std::fs::read(&asset_path) else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let content_type = if file.ends_with(".js") || file.ends_with(".mjs") {
+        "application/javascript; charset=utf-8"
+    } else if file.ends_with(".css") {
+        "text/css; charset=utf-8"
+    } else if file.ends_with(".svg") {
+        "image/svg+xml"
+    } else if file.ends_with(".png") {
+        "image/png"
+    } else if file.ends_with(".woff2") {
+        "font/woff2"
+    } else if file.ends_with(".json") {
+        "application/json; charset=utf-8"
+    } else {
+        "application/octet-stream"
+    };
+    (
+        StatusCode::OK,
+        [(header::CONTENT_TYPE, content_type)],
+        bytes,
+    )
+        .into_response()
 }
 
 async fn list_projects_handler(State(state): State<ControlPlaneState>) -> impl IntoResponse {
