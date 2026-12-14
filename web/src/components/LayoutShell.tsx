@@ -82,6 +82,23 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
     }
   });
 
+  const [calmMode, setCalmMode] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('pycentric_calm_mode') === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.calm = calmMode ? 'true' : 'false';
+    try {
+      window.localStorage.setItem('pycentric_calm_mode', String(calmMode));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [calmMode]);
+
   const location = useLocation();
   const navigate = useNavigate();
   const { config, runState, startRun, stopRun } = usePummel();
@@ -317,6 +334,21 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
           {/* Right Controls: Workspace & RBAC Session + Shortcuts + Theme + Run CTA */}
           <div className="flex shrink-0 items-center gap-2">
             <EnterpriseSessionBar />
+
+            <button
+              type="button"
+              onClick={() => setCalmMode((prev) => !prev)}
+              aria-pressed={calmMode}
+              aria-label="Toggle Calm Mode"
+              title="Calm Mode (reduce motion & saturate)"
+              className={`hidden h-9 shrink-0 items-center justify-center rounded-lg border px-2.5 text-xs font-semibold transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C3AED] sm:inline-flex ${
+                calmMode
+                  ? 'border-[#7C3AED] bg-[#7C3AED]/15 text-[#5B21B6] dark:text-violet-300'
+                  : 'border-[#E4E1EE] bg-white text-slate-700 hover:border-violet-400 hover:text-slate-950 dark:border-[#1F2937] dark:bg-[#111827] dark:text-slate-200 dark:hover:border-violet-600 dark:hover:text-white'
+              }`}
+            >
+              {calmMode ? 'Calm: On' : 'Calm'}
+            </button>
 
             <button
               type="button"

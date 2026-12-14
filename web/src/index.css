@@ -43,3 +43,17 @@
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
+
+html[data-calm="true"],
+html[data-calm="true"] *,
+html[data-calm="true"] *::before,
+html[data-calm="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-calm="true"] {
+  filter: saturate(0.72) contrast(0.95);
+}
