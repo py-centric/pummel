@@ -52,3 +52,6 @@ dist/bin/
 dist/android/
 tea.db
 tests/.tea-cache/
+node_modules/
+dist/
+dist-afrihost/
