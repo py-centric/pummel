@@ -37,6 +37,12 @@ export function PipelineStatusWidget({ activeSpecName }: PipelineStatusWidgetPro
       }
 
       const resp = await fetch(`/api/pipelines/status?${qs.toString()}`);
+      const contentType = resp.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        setReport(null);
+        setErrorMsg(null);
+        return;
+      }
       const json = (await resp.json()) as PipelineStatusReport & { error?: string };
       if (!resp.ok || json.error) {
         setReport(null);

@@ -79,7 +79,7 @@ export function deriveProjectShortCode(name: string): string {
 }
 
 export function cloneConfig<T>(value: T): T {
-  return JSON.parse(JSON.stringify(value)) as T;
+  return structuredClone(value);
 }
 
 export function buildSeededSession(params: {

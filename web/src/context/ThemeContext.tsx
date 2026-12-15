@@ -30,7 +30,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('dark', theme === 'dark');
+    root.setAttribute('data-theme', theme);
     root.style.colorScheme = theme;
+    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme);
     try {
       window.localStorage.setItem(STORAGE_KEY, theme);
     } catch {

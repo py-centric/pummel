@@ -42,7 +42,7 @@ export function parseRawConfigCheck(
 
   // Lightweight deterministic extractor for YAML & TOML edits in the interactive studio
   const unknownFields: string[] = [];
-  const next: PummelConfig = JSON.parse(JSON.stringify(baseConfig));
+  const next: PummelConfig = structuredClone(baseConfig);
   const lines = trimmed.split('\n');
 
   for (const rawLine of lines) {
