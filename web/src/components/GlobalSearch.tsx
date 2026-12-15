@@ -154,9 +154,10 @@ export function GlobalSearch() {
       >
         <span className="flex min-w-0 items-center gap-2">
           <Search className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500" aria-hidden="true" />
-          <span className="truncate">Search clusters, config files, workers...</span>
+          <span className="hidden sm:inline truncate">Search clusters, config files, workers...</span>
+          <span className="sm:hidden truncate">Search</span>
         </span>
-        <kbd className="shrink-0 rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
+        <kbd className="hidden sm:inline shrink-0 rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
           ⌘K
         </kbd>
       </button>

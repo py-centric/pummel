@@ -1,0 +1,8 @@
+# Pummel Studio Customer Journey Regression Script
+# Validate: webcrawler run crawler/journey_pummel.wc --dry-run
+
+goto "http://127.0.0.1:8141/"
+wait for_selector "header", 10000
+verify "[data-testid='global-search-trigger']" exists
+extract "h1" as pummel_heading
+print "Pummel Studio journey check completed"

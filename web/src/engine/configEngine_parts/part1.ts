@@ -114,7 +114,7 @@ export function coerceOverrideValue(raw: string): unknown {
 }
 
 export function applyCliOverrides<T extends object>(config: T, overrides: readonly string[]): T {
-  const clone = JSON.parse(JSON.stringify(config)) as Record<string, unknown>;
+  const clone = structuredClone(config) as Record<string, unknown>;
 
   for (const rawOverride of overrides) {
     const eqIndex = rawOverride.indexOf('=');
@@ -161,7 +161,7 @@ export function normalizeInheritance(config: PummelConfig): {
   normalized: PummelConfig;
   inheritedPairs: string[];
 } {
-  const clone: PummelConfig = JSON.parse(JSON.stringify(config));
+  const clone: PummelConfig = structuredClone(config);
   const inheritedPairs: string[] = [];
 
   for (const [name, scenario] of Object.entries(clone.scenarios)) {

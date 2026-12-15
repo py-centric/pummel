@@ -204,7 +204,7 @@ export function EnterpriseSessionBar() {
           id="project-switcher"
           value={activeSlug}
           onChange={(e) => void handleSelectWorkspace(e.target.value)}
-          className="max-w-[140px] truncate bg-transparent text-xs font-semibold text-slate-900 focus:outline-none dark:text-slate-100 sm:max-w-[180px]"
+          className="max-w-[96px] truncate bg-transparent text-xs font-semibold text-slate-900 focus:outline-none dark:text-slate-100 sm:max-w-[140px]"
         >
           {projects.map((p) => (
             <option key={p.slug} value={p.slug} className="bg-white text-slate-900 dark:bg-[#111827] dark:text-slate-100">
@@ -235,7 +235,7 @@ export function EnterpriseSessionBar() {
             ? `Control Plane v${health.version} (${health.bind}) - ${health.latencyMs ?? 1}ms`
             : 'Control Plane offline (local simulation mode)'
         }
-        className="hidden items-center gap-1.5 rounded-lg border border-[#E4E1EE] bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-700 transition-colors hover:border-violet-300 dark:border-[#1F2937] dark:bg-[#111827] dark:text-slate-200 dark:hover:border-violet-700 xl:inline-flex"
+        className="hidden items-center gap-1.5 rounded-lg border border-[#E4E1EE] bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-700 transition-colors hover:border-violet-300 dark:border-[#1F2937] dark:bg-[#111827] dark:text-slate-200 dark:hover:border-violet-700 2xl:inline-flex"
       >
         <span
           className={`h-2 w-2 rounded-full ${
@@ -258,10 +258,10 @@ export function EnterpriseSessionBar() {
         onClick={() => setDrawerOpen(true)}
         aria-label="Operator session and API token"
         title="Operator session & RBAC/JWT token"
-        className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#E4E1EE] bg-white px-2.5 text-xs font-medium text-slate-700 transition-colors hover:border-violet-400 hover:text-slate-950 dark:border-[#1F2937] dark:bg-[#111827] dark:text-slate-200 dark:hover:border-violet-600 dark:hover:text-white"
+        className="inline-flex h-8 sm:h-9 items-center gap-1.5 rounded-lg border border-[#E4E1EE] bg-white px-2 sm:px-2.5 text-xs font-medium text-slate-700 transition-colors hover:border-violet-400 hover:text-slate-950 dark:border-[#1F2937] dark:bg-[#111827] dark:text-slate-200 dark:hover:border-violet-600 dark:hover:text-white"
       >
         <Shield className="h-3.5 w-3.5 text-[#5B21B6] dark:text-violet-400" aria-hidden="true" />
-        <span className="hidden max-w-[110px] truncate md:inline">
+        <span className="hidden max-w-[110px] truncate xl:inline">
           {role.split(' (')[0]}
         </span>
       </button>

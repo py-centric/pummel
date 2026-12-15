@@ -269,7 +269,7 @@ function createDefaultLocalProjects(): ProjectsListResponse {
 }
 
 function cloneProjects(document: ProjectsListResponse): ProjectsListResponse {
-  return JSON.parse(JSON.stringify(document)) as ProjectsListResponse;
+  return structuredClone(document);
 }
 
 function readLocalProjects(): ProjectsListResponse {

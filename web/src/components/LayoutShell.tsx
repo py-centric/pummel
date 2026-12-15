@@ -303,17 +303,17 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content Shell */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-[#E4E1EE] bg-white/95 px-4 backdrop-blur dark:border-[#1F2937] dark:bg-[#111827]/95 lg:h-16 lg:gap-4 lg:px-6">
-          <div className="flex min-w-0 items-center gap-3">
+        <header className="sticky top-0 z-30 flex min-h-14 flex-wrap sm:flex-nowrap items-center justify-between gap-2 border-b border-[#E4E1EE] bg-white/95 px-2.5 py-1.5 sm:py-0 backdrop-blur dark:border-[#1F2937] dark:bg-[#111827]/95 lg:min-h-16 lg:gap-3 lg:px-6 min-w-0">
+          <div className="flex min-w-0 items-center gap-2">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 lg:hidden"
+              className="inline-flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="hidden min-w-0 items-center gap-2 text-sm xl:flex">
+            <div className="hidden min-w-0 items-center gap-2 text-sm 2xl:flex">
               <span className="text-slate-500 dark:text-slate-400 whitespace-nowrap">
                 {breadcrumb.section}
               </span>
@@ -327,21 +327,22 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
           </div>
 
           {/* Center Global Search */}
-          <div className="flex min-w-0 flex-1 justify-center md:max-w-sm">
+          <div className="flex min-w-0 flex-1 justify-center max-w-[175px] sm:max-w-xs lg:max-w-sm">
             <GlobalSearch />
           </div>
 
           {/* Right Controls: Workspace & RBAC Session + Shortcuts + Theme + Run CTA */}
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <EnterpriseSessionBar />
 
             <button
               type="button"
+              data-testid="calm-mode-toggle"
               onClick={() => setCalmMode((prev) => !prev)}
               aria-pressed={calmMode}
               aria-label="Toggle Calm Mode"
               title="Calm Mode (reduce motion & saturate)"
-              className={`hidden h-9 shrink-0 items-center justify-center rounded-lg border px-2.5 text-xs font-semibold transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C3AED] sm:inline-flex ${
+              className={`inline-flex h-8 sm:h-9 shrink-0 items-center justify-center rounded-lg border px-2 sm:px-2.5 text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C3AED] ${
                 calmMode
                   ? 'border-[#7C3AED] bg-[#7C3AED]/15 text-[#5B21B6] dark:text-violet-300'
                   : 'border-[#E4E1EE] bg-white text-slate-700 hover:border-violet-400 hover:text-slate-950 dark:border-[#1F2937] dark:bg-[#111827] dark:text-slate-200 dark:hover:border-violet-600 dark:hover:text-white'
@@ -355,17 +356,18 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
               onClick={() => setShortcutsOpen(true)}
               aria-label="Keyboard shortcuts"
               title="Keyboard shortcuts (?)"
-              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E4E1EE] bg-white text-slate-700 transition-colors hover:border-violet-400 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C3AED] dark:border-[#1F2937] dark:bg-[#111827] dark:text-slate-200 dark:hover:border-violet-600 dark:hover:text-white sm:inline-flex"
+              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E4E1EE] bg-white text-slate-700 transition-colors hover:border-violet-400 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C3AED] dark:border-[#1F2937] dark:bg-[#111827] dark:text-slate-200 dark:hover:border-violet-600 dark:hover:text-white md:inline-flex"
             >
               <Keyboard className="h-4 w-4" aria-hidden="true" />
             </button>
 
             <button
               type="button"
+              data-testid="theme-toggle"
               onClick={toggleTheme}
               aria-label={isDark ? 'Switch to Daylight Ivory theme' : 'Switch to Obsidian Dark theme'}
               title={isDark ? 'Switch to Daylight Ivory (Shift+T)' : 'Switch to Obsidian Dark (Shift+T)'}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E4E1EE] bg-white text-slate-700 transition-colors hover:border-violet-400 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C3AED] dark:border-[#1F2937] dark:bg-[#111827] dark:text-slate-200 dark:hover:border-violet-600 dark:hover:text-white"
+              className="inline-flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg border border-[#E4E1EE] bg-white text-slate-700 transition-colors hover:border-violet-400 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C3AED] dark:border-[#1F2937] dark:bg-[#111827] dark:text-slate-200 dark:hover:border-violet-600 dark:hover:text-white"
             >
               {isDark ? (
                 <Sun className="h-4 w-4 text-amber-400" aria-hidden="true" />
