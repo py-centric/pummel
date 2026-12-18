@@ -400,7 +400,7 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 lg:px-8 lg:py-7">
+        <main className="mx-auto w-[94%] max-w-[1840px] flex-1 px-4 py-6 lg:px-8 lg:py-7">
           {!onboardingDismissed && (
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-violet-200 bg-violet-50/70 px-4 py-3 text-xs dark:border-violet-900/70 dark:bg-violet-950/30">
               <div className="flex flex-wrap items-center gap-2">

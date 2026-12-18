@@ -94,7 +94,7 @@ export function WorkspaceEditorSection({
       </section>
 
       {/* Primary Authoring Split: Template Library Sidebar + Wide Syntax-Highlighted YAML Editor */}
-      <div className="grid items-start gap-6 lg:grid-cols-12">
+      <div className="grid items-stretch gap-6 lg:grid-cols-12">
         <div className="min-w-0 lg:col-span-4 xl:col-span-3">
           <TemplateLibrarySidebar
             activeTemplateId={activeTemplateId}

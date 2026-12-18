@@ -222,7 +222,7 @@ export function ClusterOverviewPage() {
       />
 
       {/* Main Split: Telemetry Core + Cluster Health Sidebar */}
-      <div className="grid items-start gap-6 lg:grid-cols-12">
+      <div className="grid items-stretch gap-6 lg:grid-cols-12">
         <div className="min-w-0 space-y-6 lg:col-span-8 xl:col-span-9">
           <WorkerStatusIndicator
             workers={effectiveRunState.workers}
