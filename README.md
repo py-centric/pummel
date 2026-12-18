@@ -5,6 +5,10 @@
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Rust](https://img.shields.io/badge/Rust-2024%20Edition-orange.svg)](https://www.rust-lang.org/)
 
+## Architecture
+
+`pummel` is organized as a Cargo workspace (`Cargo.toml`, `crates/pummel-gpui`) paired with a Python MCP bridge (`pummel-mcp/`) and a React/Vite web dashboard (`web/`). Incoming YAML, JSON, and TOML specs pass through format-specific parsers and a shorthand normalizer into the `StateTranslator`, which compiles scenarios for the Goose load engine, optional Axum/Tonic localhost mock server, real-time SLA evaluator, and reporters (CLI, JUnit XML, InfluxDB, HTML). See [docs/architecture.md](docs/architecture.md) for the full system overview, pipeline detail, module dependency map, sequence diagram, and security architecture.
+
 ## Why This Exists
 
 Performance testing tools are either easy to configure (JMeter, k6) or fast (custom Go/Rust harnesses), but rarely both. `pummel` lets you define complex multi-protocol scenarios in familiar Taurus YAML and execute them with near-zero overhead via the Goose engine: no JVM, no Node runtime, no container orchestration required.
