@@ -20,6 +20,7 @@ import { useTheme } from '../context/ThemeContext';
 import { GlobalSearch } from './GlobalSearch';
 import { EnterpriseSessionBar } from './EnterpriseSessionBar';
 import { KeyboardShortcutsModal } from './KeyboardShortcutsModal';
+import { AccountModal, loadPummelAccount, type PummelAccount } from './AccountModal';
 
 interface NavItem {
   to: string;
@@ -74,6 +75,8 @@ const ONBOARDING_STORAGE_KEY = 'pummel-ga-onboarding-dismissed';
 export function LayoutShell({ children }: { children: React.ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [account, setAccount] = useState<PummelAccount | null>(() => loadPummelAccount());
   const [onboardingDismissed, setOnboardingDismissed] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem(ONBOARDING_STORAGE_KEY) === '1';
@@ -337,6 +340,15 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
 
             <button
               type="button"
+              data-testid="account-open-btn"
+              onClick={() => setAccountOpen(true)}
+              className="inline-flex h-8 sm:h-9 shrink-0 items-center justify-center rounded-lg border border-[#E4E1EE] bg-white px-2 sm:px-2.5 text-[11px] sm:text-xs font-semibold text-slate-700 hover:border-violet-400 hover:text-slate-950 dark:border-[#1F2937] dark:bg-[#111827] dark:text-slate-200 dark:hover:border-violet-600 dark:hover:text-white whitespace-nowrap"
+            >
+              {account ? account.name.split(' ')[0] : 'Account'}
+            </button>
+
+            <button
+              type="button"
               data-testid="calm-mode-toggle"
               onClick={() => setCalmMode((prev) => !prev)}
               aria-pressed={calmMode}
@@ -426,6 +438,12 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <KeyboardShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      <AccountModal
+        open={accountOpen}
+        account={account}
+        onClose={() => setAccountOpen(false)}
+        onAccountChange={setAccount}
+      />
     </div>
   );
 }
