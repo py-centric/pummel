@@ -6,6 +6,7 @@ resolver = "2"
 name = "pummel"
 version = "1.0.0"
 edition = "2024"
+license = "Apache-2.0"
 
 [features]
 default = []
