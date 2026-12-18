@@ -306,7 +306,7 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content Shell */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex min-h-14 flex-wrap sm:flex-nowrap items-center justify-between gap-2 border-b border-[#E4E1EE] bg-white/95 px-2.5 py-1.5 sm:py-0 backdrop-blur dark:border-[#1F2937] dark:bg-[#111827]/95 lg:min-h-16 lg:gap-3 lg:px-6 min-w-0">
+        <header className="sticky top-0 z-30 flex min-h-14 flex-wrap items-center justify-between gap-1.5 sm:gap-2 border-b border-[#E4E1EE] bg-white/95 px-2 sm:px-3 py-1.5 sm:py-0 backdrop-blur dark:border-[#1F2937] dark:bg-[#111827]/95 lg:min-h-16 lg:gap-3 lg:px-6 min-w-0 max-w-full overflow-x-hidden">
           <div className="flex min-w-0 items-center gap-2">
             <button
               type="button"
@@ -330,19 +330,19 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
           </div>
 
           {/* Center Global Search */}
-          <div className="flex min-w-0 flex-1 justify-center max-w-[175px] sm:max-w-xs lg:max-w-sm">
+          <div className="flex min-w-0 flex-1 justify-center max-w-[140px] sm:max-w-xs lg:max-w-sm">
             <GlobalSearch />
           </div>
 
           {/* Right Controls: Workspace & RBAC Session + Shortcuts + Theme + Run CTA */}
-          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <div className="flex flex-wrap sm:flex-nowrap shrink-0 items-center gap-1 sm:gap-2 max-w-full">
             <EnterpriseSessionBar />
 
             <button
               type="button"
               data-testid="account-open-btn"
               onClick={() => setAccountOpen(true)}
-              className="inline-flex h-8 sm:h-9 shrink-0 items-center justify-center rounded-lg border border-[#E4E1EE] bg-white px-2 sm:px-2.5 text-[11px] sm:text-xs font-semibold text-slate-700 hover:border-violet-400 hover:text-slate-950 dark:border-[#1F2937] dark:bg-[#111827] dark:text-slate-200 dark:hover:border-violet-600 dark:hover:text-white whitespace-nowrap"
+              className="inline-flex h-8 sm:h-9 shrink-0 items-center justify-center rounded-lg border border-[#E4E1EE] bg-white px-1.5 sm:px-2.5 text-[11px] sm:text-xs font-semibold text-slate-700 hover:border-violet-400 hover:text-slate-950 dark:border-[#1F2937] dark:bg-[#111827] dark:text-slate-200 dark:hover:border-violet-600 dark:hover:text-white whitespace-nowrap"
             >
               {account ? account.name.split(' ')[0] : 'Account'}
             </button>
