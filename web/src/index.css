@@ -97,3 +97,41 @@ html[data-calm="true"] {
 .tui-surface .text-slate-500 {
   color: #94a3b8;
 }
+
+/* Shared Calm Contract: primary content = active load-test workspace inside #main-content. */
+html[data-calm="on"],
+html[data-calm="on"] *,
+html[data-calm="on"] *::before,
+html[data-calm="on"] *::after {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-calm="on"] aside,
+html[data-calm="on"] footer,
+html[data-calm="on"] [data-testid="onboarding-banner"],
+html[data-calm="on"] [aria-label="Keyboard shortcuts"],
+html[data-calm="on"] main .space-y-6 > section:nth-of-type(n+4),
+html[data-calm="on"] main .space-y-6 > div:nth-of-type(n+4),
+html[data-calm="on"] .animate-pulse,
+html[data-calm="on"] .animate-ping,
+html[data-calm="on"] .animate-spin {
+  display: none !important;
+}
+
+html[data-calm="on"] main {
+  max-width: 1080px;
+  margin-inline: auto;
+  width: 100%;
+  filter: saturate(0.68);
+}
+
+html[data-calm="on"] [data-testid="calm-mode-toggle"] {
+  border-color: #7c3aed !important;
+  background-color: #5b21b6 !important;
+  color: #ffffff !important;
+}

@@ -85,18 +85,23 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
     }
   });
 
+  // Primary content in Calm Mode: active route workspace inside #main-content.
   const [calmMode, setCalmMode] = useState<boolean>(() => {
     try {
-      return window.localStorage.getItem('pycentric_calm_mode') === 'true';
+      const stored = window.localStorage.getItem('pycentric_calm_mode');
+      if (stored === 'on' || stored === 'true') return true;
+      if (stored === 'off' || stored === 'false') return false;
+      return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     } catch {
       return false;
     }
   });
 
   useEffect(() => {
-    document.documentElement.dataset.calm = calmMode ? 'true' : 'false';
+    const val = calmMode ? 'on' : 'off';
+    document.documentElement.dataset.calm = val;
     try {
-      window.localStorage.setItem('pycentric_calm_mode', String(calmMode));
+      window.localStorage.setItem('pycentric_calm_mode', val);
     } catch {
       // Ignore storage errors
     }
@@ -360,7 +365,7 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
                   : 'border-[#E4E1EE] bg-white text-slate-700 hover:border-violet-400 hover:text-slate-950 dark:border-[#1F2937] dark:bg-[#111827] dark:text-slate-200 dark:hover:border-violet-600 dark:hover:text-white'
               }`}
             >
-              {calmMode ? 'Calm: On' : 'Calm'}
+              {calmMode ? 'Exit Calm' : 'Calm'}
             </button>
 
             <button
