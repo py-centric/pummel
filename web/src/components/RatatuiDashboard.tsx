@@ -262,7 +262,7 @@ export function RatatuiDashboard({
                   onClick={() => setTuiPane(pane)}
                   className={`px-2 py-0.5 text-[11px] transition-colors whitespace-nowrap ${
                     tuiPane === pane
-                      ? 'bg-orange-600 text-white'
+                      ? 'bg-orange-700 text-white'
                       : 'text-slate-400 hover:bg-slate-800 hover:text-slate-100'
                   }`}
                 >

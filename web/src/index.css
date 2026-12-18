@@ -57,3 +57,43 @@ html[data-calm="true"] *::after {
 html[data-calm="true"] {
   filter: saturate(0.72) contrast(0.95);
 }
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #7C3AED;
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 2rem;
+  left: 2rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  background-color: #7C3AED;
+  color: white;
+  text-decoration: none;
+  border-radius: 0.375rem;
+  clip: rect(1px, 1px, 1px, 1px);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.skip-link:focus-visible {
+  clip: auto;
+  overflow: visible;
+  white-space: normal;
+  background-color: #7C3AED;
+  color: white;
+}
+
+/* Ensure slate-400/500 muted text meets WCAG 2.2 AA (>= 4.5:1) on light/dark surfaces */
+.text-slate-400,
+.text-slate-500 {
+  color: #475569;
+}
+.dark .text-slate-400,
+.dark .text-slate-500,
+.tui-surface .text-slate-400,
+.tui-surface .text-slate-500 {
+  color: #94a3b8;
+}

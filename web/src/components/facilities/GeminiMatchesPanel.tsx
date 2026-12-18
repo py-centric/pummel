@@ -48,7 +48,7 @@ export function GeminiMatchesPanel({
             <div key={match.id} className="space-y-3 p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <span className="rounded-md bg-orange-600 px-2 py-0.5 font-mono text-xs font-bold text-white">
+                  <span className="rounded-md bg-orange-700 px-2 py-0.5 font-mono text-xs font-bold text-white">
                     {match.confidencePct}% Match
                   </span>
                   <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">

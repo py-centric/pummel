@@ -17,6 +17,7 @@ export default function App() {
   return (
     <ThemeProvider>
       <HashRouter>
+        <a href="#main-content" className="skip-link">Skip to main content</a>
         <PummelProvider>
           <LayoutShell>
             <Routes>

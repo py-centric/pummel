@@ -78,7 +78,7 @@ export function WorkspaceEditorSection({
             />
             <button
               type="submit"
-              className="inline-flex h-9 items-center gap-1 rounded-lg bg-orange-600 px-3 text-xs font-semibold text-white hover:bg-orange-700 whitespace-nowrap shrink-0"
+              className="inline-flex h-9 items-center gap-1 rounded-lg bg-orange-700 px-3 text-xs font-semibold text-white hover:bg-orange-800 whitespace-nowrap shrink-0 min-h-[28px] min-w-[28px]"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               Apply Override

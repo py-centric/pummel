@@ -265,7 +265,7 @@ export function GitHooksPanel({ activeConfig }: GitHooksPanelProps) {
                 type="button"
                 data-testid="githook-download-btn"
                 onClick={handleDownload}
-                className="inline-flex h-7 items-center gap-1 rounded bg-orange-600 px-2.5 text-[11px] font-semibold text-white hover:bg-orange-700"
+                className="inline-flex h-7 items-center gap-1 rounded bg-orange-700 px-2.5 text-[11px] font-semibold text-white hover:bg-orange-800 min-h-[28px] min-w-[28px]"
               >
                 <Download className="h-3 w-3" aria-hidden="true" />
                 Download {artifact.filename}

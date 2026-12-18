@@ -160,7 +160,7 @@ export function ConfigSnapshotsBar({
                           </span>
                         )}
                         {isCompareTarget && (
-                          <span className="rounded bg-orange-600 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-white">
+                          <span className="rounded bg-orange-700 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-white">
                             Target B
                           </span>
                         )}
@@ -185,7 +185,7 @@ export function ConfigSnapshotsBar({
                       aria-label={`Restore snapshot ${snap.label}`}
                       className={`inline-flex h-7 flex-1 items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium whitespace-nowrap ${
                         isActive
-                          ? 'bg-orange-600 text-white hover:bg-orange-700'
+                          ? 'bg-orange-700 text-white hover:bg-orange-800'
                           : 'border border-slate-200 bg-white text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
                       }`}
                     >

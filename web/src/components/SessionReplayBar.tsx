@@ -140,7 +140,7 @@ export function SessionReplayBar({
                 data-testid="record-session-btn"
                 disabled={!canRecordCurrent}
                 onClick={onRecordCurrentSession}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-orange-600 px-3 text-xs font-semibold text-white hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-45 whitespace-nowrap"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-orange-700 px-3 text-xs font-semibold text-white hover:bg-orange-800 disabled:cursor-not-allowed disabled:opacity-45 whitespace-nowrap min-h-[28px] min-w-[28px]"
               >
                 <Camera className="h-3.5 w-3.5" aria-hidden="true" />
                 Record Session
@@ -157,7 +157,7 @@ export function SessionReplayBar({
             type="button"
             data-testid="replay-play-pause-btn"
             onClick={onTogglePlayReplay}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md bg-orange-600 px-3 text-xs font-semibold text-white hover:bg-orange-700 whitespace-nowrap"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md bg-orange-700 px-3 text-xs font-semibold text-white hover:bg-orange-800 whitespace-nowrap min-h-[28px] min-w-[28px]"
           >
             {replayPlaying ? (
               <>

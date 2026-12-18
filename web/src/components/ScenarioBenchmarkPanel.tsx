@@ -161,7 +161,7 @@ export function ScenarioBenchmarkPanel({
             data-testid="benchmark-new-scenario-btn"
             aria-expanded={showAddForm}
             onClick={() => setShowAddForm((prev) => !prev)}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-orange-600 px-3 text-xs font-semibold text-white hover:bg-orange-700 whitespace-nowrap"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-orange-700 px-3 text-xs font-semibold text-white hover:bg-orange-800 whitespace-nowrap min-h-[28px] min-w-[28px]"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             {showAddForm ? 'Close Form' : 'New Scenario'}

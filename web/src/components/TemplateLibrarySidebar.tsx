@@ -105,7 +105,7 @@ export function TemplateLibrarySidebar({
                 aria-label={`Inject ${template.name} template`}
                 className={`mt-2 inline-flex h-7 w-full items-center justify-center gap-1.5 rounded-md border text-xs font-semibold transition-colors whitespace-nowrap ${
                   isActive
-                    ? 'border-orange-200 bg-orange-600 text-white hover:bg-orange-700 dark:border-orange-700'
+                    ? 'border-orange-200 bg-orange-700 text-white hover:bg-orange-800 dark:border-orange-700'
                     : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700'
                 }`}
               >

@@ -185,7 +185,7 @@ export function FacilitiesPage() {
             disabled={matchingBusy || openFoundCount === 0 || activeMissingCount === 0}
             onClick={() => void handleRunGeminiMatch()}
             data-testid="facilities-gemini-match-btn"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-orange-600 px-4 text-xs font-semibold text-white hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-orange-700 px-4 text-xs font-semibold text-white hover:bg-orange-800 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap min-h-[28px] min-w-[28px]"
           >
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             {matchingBusy ? 'Analyzing Photos & Logs...' : 'Run Gemini Smart Match'}

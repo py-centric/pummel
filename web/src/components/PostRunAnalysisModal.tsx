@@ -247,7 +247,7 @@ export function PostRunAnalysisModal({
               onClose();
               onRunAgain();
             }}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-orange-600 px-4 text-xs font-semibold text-white hover:bg-orange-700"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-orange-700 px-4 text-xs font-semibold text-white hover:bg-orange-800 min-h-[28px] min-w-[28px]"
           >
             <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
             Re-Run Test
