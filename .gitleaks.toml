@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Verified false positive: browser localStorage key name constant"
+paths = [
+  '''^web/src/engine/lostAndFound\.ts$''',
+]
