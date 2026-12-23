@@ -1,30 +1,22 @@
-## Description
+## Notice on Contributions
 
-<!-- Briefly describe what this PR does and why -->
+This repository is published as open source for transparency and public use. Unsolicited pull requests **may not be accepted** or reviewed and may be closed at the maintainer's sole discretion.
+
+## Summary
+
+<!-- Briefly describe what this change does and why. -->
 
 ## Type of Change
 
-- [ ] feat: new feature (non-breaking)
-- [ ] fix: bug fix
-- [ ] docs: documentation only
-- [ ] refactor: code restructuring
-- [ ] test: adding or fixing tests
-- [ ] chore: build, CI, deps, tooling
-- [ ] BREAKING CHANGE: incompatible API change
+- [ ] Bug fix
+- [ ] Feature
+- [ ] Documentation
+- [ ] Refactor / chore / CI
 
-## Checklist
+## Verification Checklist
 
-- [ ] I have read the [constitution](.specify/memory/constitution.md)
-- [ ] `cargo build` passes with no warnings
-- [ ] `cargo test` passes - all existing tests green
-- [ ] `cargo clippy --all-targets` is clean
-- [ ] `cargo fmt` has been run
-- [ ] New code has unit tests (TDD per Principle III)
-- [ ] Existing integration tests still pass
-- [ ] Config changes are backward-compatible with existing YAML
-- [ ] `deny_unknown_fields` is applied to new config structs (if applicable)
-- [ ] Commit messages follow [conventional commits](https://www.conventionalcommits.org/)
-
-## Related Issues
-
-<!-- Closes #... or Relates to #... -->
+- [ ] Static checks and tests pass locally
+- [ ] Secret scan (`gitleaks`) reports no leaks
+- [ ] No hardcoded local paths (e.g. `/home/...`) or personal emails introduced
+- [ ] Changes align with the repository license (`LICENSE`) and contain no incompatible third-party code
+- [ ] Zero Unicode em-dashes or en-dashes in modified files and commit messages

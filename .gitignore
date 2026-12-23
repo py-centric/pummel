@@ -55,3 +55,10 @@ tests/.tea-cache/
 node_modules/
 dist/
 dist-afrihost/
+
+# OSS publish hygiene
+tea.db-shm
+tea.db-wal
+.opencode/
+.env
+.env.local

@@ -206,4 +206,4 @@ tasks:
   package:appimage:
     desc: "Build Linux AppImage bundle for pummel"
     cmds:
-      - APPIMAGE_EXTRACT_AND_RUN=1 /home/v/Applications/bin/appimagetool-x86_64.AppImage --no-check-permissions dist/AppDir dist/pummel-x86_64.AppImage
+      - APPIMAGE_EXTRACT_AND_RUN=1 ${APPIMAGETOOL:-appimagetool-x86_64.AppImage} --no-check-permissions dist/AppDir dist/pummel-x86_64.AppImage
