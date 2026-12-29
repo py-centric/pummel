@@ -57,8 +57,9 @@ dist/
 dist-afrihost/
 
 # OSS publish hygiene
-tea.db-shm
-tea.db-wal
+tea.db-*
 .opencode/
 .env
 .env.local
+__pycache__/
+*.py[cod]

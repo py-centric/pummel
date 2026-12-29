@@ -1,0 +1,2 @@
+# Pure-stdlib Python 3.14 WSGI backend: zero external pip dependencies required.
+# Verified on Afrihost CloudLinux Setup Python App (CPython 3.14.11, Passenger 6.3.0).
