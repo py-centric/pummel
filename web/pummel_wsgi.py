@@ -238,6 +238,18 @@ def create_app(dist_dir: Path | None = None) -> Callable[[dict[str, Any], Callab
                 if method in {"GET", "HEAD"}
                 else _send_json(start_response, 405, {"error": "Method not allowed."})
             )
+        if path == "/api/v1/health":
+            return (
+                _send_json(start_response, 200, {"ok": True, "status": "ok", "service": "pummel-control-plane", "mode": "afrihost-wsgi"})
+                if method in {"GET", "HEAD"}
+                else _send_json(start_response, 405, {"error": "Method not allowed."})
+            )
+        if path == "/api/projects":
+            return (
+                _send_json(start_response, 200, {"projects": [], "active": None, "mode": "afrihost-wsgi"})
+                if method in {"GET", "HEAD"}
+                else _send_json(start_response, 405, {"error": "Method not allowed."})
+            )
         if path == "/api/pipelines/status":
             if method != "GET":
                 return _send_json(start_response, 405, {"error": "Method not allowed."})
